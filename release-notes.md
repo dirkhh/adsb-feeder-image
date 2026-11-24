@@ -4,6 +4,8 @@ Changes since v3.0.16
 - aggregators: add FRL Radar
 - aggregators: add Koluje
 - aggregators: fix AirNav Radar status
+- aggregators: AvioADSB now takes MLAT data
+- ACARS: add AvioADSB as ACARS / VDL2 / HFDL aggregator
 - AIS: add Open Waters
 - AIS: add AIS Commons
 - AIS: add UlsterRadar
