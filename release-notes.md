@@ -3,6 +3,7 @@ Changes since v3.0.16
 - aggregators: add FRL Radar
 - aggregators: add Koluje
 - aggregators: fix AirNav Radar status
+- AIS: add Open Waters
 - AIS: add AIS Commons
 - AIS: add UlsterRadar
 - AIS: support IP:port format for pocketmariner
