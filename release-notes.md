@@ -1,5 +1,6 @@
 Changes since v3.0.15
 =======
+- aggregators: add Planescope
 - relax user name handling for OpenSky
 - attempt to improve the AirNav status situation
 - update container versions

@@ -395,6 +395,16 @@ class Data:
             mlat_config="",
             policy="https://metaratlas.com/feed/privacy",
         ),
+        NetConfig(
+            identifier="planescope",
+            name="Planescope",
+            website="https://planescope.app/",
+            links=["https://planescope.app/feed"],
+            ordinal=222,
+            adsb_config="adsb,feed.planescope.app,30004,beast_reduce_plus_out",
+            mlat_config="mlat,feed.planescope.app,31090",
+            policy="https://planescope.app/legal/privacy#feeders",
+        ),
     ]
 
     # load custom aggregators from csv file
