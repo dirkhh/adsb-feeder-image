@@ -405,6 +405,16 @@ class Data:
             mlat_config="mlat,feed.planescope.app,31090",
             policy="https://planescope.app/legal/privacy#feeders",
         ),
+        NetConfig(
+            identifier="planelookout",
+            name="PlaneLookout",
+            website="https://planelookout.com/",
+            links=["https://planelookout.com/feed"],
+            ordinal=223,
+            adsb_config="adsb,feed.planelookout.com,30004,beast_reduce_plus_out",
+            mlat_config="mlat,feed.planelookout.com,31090",
+            policy="",
+        ),
     ]
 
     # load custom aggregators from csv file
