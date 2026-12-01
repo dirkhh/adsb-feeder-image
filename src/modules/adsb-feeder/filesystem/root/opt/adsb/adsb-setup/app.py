@@ -3351,6 +3351,11 @@ class AdsbIm:
                 self._d.env_by_tags("aisfriends_udp_port").list_set(0, "")
             if not self._d.env_by_tags("ais_feed_aiscatcher").list_get(0):
                 self._d.env_by_tags("aiscatcher_feeder_key").list_set(0, "")
+            else:
+                # people paste the key together with AIS-catcher's command line option ("-X <key>"),
+                # newer AIS-catcher versions reject anything but the bare UUID and keep restarting
+                key = str(self._d.env_by_tags("aiscatcher_feeder_key").list_get(0)).strip()
+                self._d.env_by_tags("aiscatcher_feeder_key").list_set(0, re.sub(r"^-X\s+", "", key))
 
             if self._d.env_by_tags("ais_feed_sdrmap").list_get(0):
                 ais_sdrmap_user = self._d.env_by_tags(["sdrmap", "user"]).list_get(0)
