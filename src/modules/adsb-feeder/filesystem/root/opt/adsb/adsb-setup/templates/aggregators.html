@@ -506,10 +506,10 @@
       <div class="form-group" id="BOATBEACON_FIELDS">
         <label for="ais_boatbeacon_udp_port">Get a dedicated UDP port assigned by sending an email to
           <a href="mailto:support@pocketmariner.com">support@pocketmariner.com</a> registering your station
-          and enter the UDP port you receive here.
+          and enter the UDP port you receive here. If you receive an IP and a port, use this format: IP:Port
         </label>
         <input type="text" id="ais_boatbeacon_udp_port" name="ais_boatbeacon_udp_port" class="form-control w-75"
-                pattern="^\d{3,5}$"
+                pattern="(^\d{3,5}$)|((25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d):([1-9]\d{0,3}|[1-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])$"
                 placeholder="BoatBeacon UDP Port" value="{{ list_value_by_tags('ais_boatbeacon_udp_port',m) }}" />
       </div>
     </label>
