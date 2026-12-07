@@ -1,5 +1,6 @@
 Changes since v3.0.16
 =======
+- aggregators: add FRL Radar
 - aggregators: add Koluje
 - aggregators: fix AirNav Radar status
 - AIS: add AIS Commons

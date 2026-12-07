@@ -416,6 +416,16 @@ class Data:
             policy="",
         ),
         NetConfig(
+            identifier="frlradar",
+            name="FRL Radar",
+            website="https://frlradar.nl/",
+            links=["https://frlradar.nl/mlat/"],
+            ordinal=224,
+            adsb_config="adsb,feed.frlradar.nl,30004,beast_reduce_plus_out",
+            mlat_config="mlat,feed.frlradar.nl,30100",
+            policy="https://frlradar.nl/privacy/",
+        ),
+        NetConfig(
             identifier="koluje",
             name="Kołuje",
             website="https://koluje.pl/",
