@@ -1,5 +1,6 @@
 Changes since v3.0.15
 =======
+- aggregators: add FRL Radar
 - aggregators: add PlaneLookout
 - aggregators: add Planescope
 - relax user name handling for OpenSky
