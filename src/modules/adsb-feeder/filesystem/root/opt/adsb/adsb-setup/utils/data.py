@@ -414,6 +414,16 @@ class Data:
             adsb_config="adsb,feed.planelookout.com,30004,beast_reduce_plus_out",
             mlat_config="mlat,feed.planelookout.com,31090",
             policy="",
+        ),  
+        NetConfig(
+            identifier="frlradar",
+            name="FRL Radar",
+            website="https://frlradar.nl/",
+            links=["https://frlradar.nl/mlat/"],
+            ordinal=224,
+            adsb_config="adsb,feed.frlradar.nl,30004,beast_reduce_plus_out",
+            mlat_config="mlat,feed.frlradar.nl,30100",
+            policy="https://frlradar.nl/privacy/",
         ),
     ]
 
