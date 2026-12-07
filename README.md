@@ -67,7 +67,7 @@ These ADS-B aggregators are also supported:
 - [Metar Atlas](https://metaratlas.com/)
 - [TheAirTraffic](http://theairtraffic.com)
 - [UlsterRadar](https://ulsterradar.com/)
-
+- [FRL Radar](https://frlradar.nl/)
 
 For ACARS / VDL2 / HFDL the image currently supports
 - [airframes.io](https://airframes.io)
