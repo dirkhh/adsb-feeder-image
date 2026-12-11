@@ -1,17 +1,7 @@
-Changes since v3.0.15
+Changes since v3.0.16
 =======
-- aggregators: add PlaneLookout
-- aggregators: add Planescope
-- relax user name handling for OpenSky
-- attempt to improve the AirNav status situation
-- update container versions
-- aggregators: ShipXplorer can now register the station with a sharing key and serial number
-- sync README.md with data.py to ensure all aggregators are listed
-- aggregators: add UlsterRadar
-- aggregators: add planedata.io
-- aggregators: add TailNav
-- aggregators: add Metar Atlas
-- aggregators: fix PlaneTrack status link
+- aggregators: fix AirNav Radar status
+- AIS: support IP:port format for pocketmariner
 
 > [!NOTE]
 > Based on the available usage information, I have significantly reduced the number of images provided here. If there's one that you need for a different SBC which is supported either by Armbian or DietPi, please post a request on the [Zulip server](https://adsblol.zulipchat.com/#narrow/stream/391168-adsb-feeder-image)
