@@ -78,6 +78,7 @@ For ACARS / VDL2 / HFDL the image currently supports
 For AIS, the image currently supports these community aggregators
 - [airframes.io](https://airframes.io)
 - [AIS Catcher](https://aiscatcher.org/)
+- [AIS Commons](https://aiscommons.org/)
 - [AIS Friends](https://aisfriends.com/)
 - [AISHub](https://www.aishub.net/)
 - [HPRadar](https://sea.hpradar.com/)

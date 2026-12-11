@@ -3347,6 +3347,8 @@ class AdsbIm:
 
             if not self._d.env_by_tags("ais_feed_airframes").list_get(0):
                 self._d.env_by_tags("ais_airframes_station_id").list_set(0, "")
+            if not self._d.env_by_tags("ais_feed_aiscommons").list_get(0):
+                self._d.env_by_tags("aiscommons_udp_port").list_set(0, "")
             if not self._d.env_by_tags("ais_feed_aisfriends").list_get(0):
                 self._d.env_by_tags("aisfriends_udp_port").list_set(0, "")
             if not self._d.env_by_tags("ais_feed_aiscatcher").list_get(0):

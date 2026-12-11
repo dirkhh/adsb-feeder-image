@@ -2,6 +2,7 @@ Changes since v3.0.16
 =======
 - aggregators: fix AirNav Radar status
 - AIS: support IP:port format for pocketmariner
+- aggregators: add AIS Commons (AIS)
 
 > [!NOTE]
 > Based on the available usage information, I have significantly reduced the number of images provided here. If there's one that you need for a different SBC which is supported either by Armbian or DietPi, please post a request on the [Zulip server](https://adsblol.zulipchat.com/#narrow/stream/391168-adsb-feeder-image)

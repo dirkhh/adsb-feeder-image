@@ -400,6 +400,26 @@
       </div>
     </label>
   </div>
+  <!-- AIS Commons -->
+  <div class="col-12 form-check">
+    <input type="checkbox" class="form-check-input me-1" name="ais_feed_aiscommons--is_enabled"
+           id="ais_feed_aiscommons--is_enabled" {{ nonadsb_enabled("ais_feed_aiscommons", m) }} />
+    <label class="mx-1 w-auto" for="ais_feed_aiscommons--is_enabled">
+      <a href="https://aiscommons.org/">AIS Commons</a> is a free, reciprocal AIS data exchange run by a Hungarian
+      company. Without a port, your station feeds its open port: no account and no data access. The ships it hears
+      and its estimated location appear on the public map, and the sending IP address is kept for 30 days
+      (<a href="https://aiscommons.org/privacy#open-port">privacy notice</a>).
+      <div class="form-group" id="AISCOMMONS_FIELDS">
+        <label for="aiscommons_udp_port">Optional:
+          <a href="https://aiscommons.org/register">register your station</a>
+          to get access to the network's data, and enter the UDP port you receive here.
+        </label>
+        <input type="text" id="aiscommons_udp_port" name="aiscommons_udp_port" class="form-control w-75"
+               pattern="^\d{3,5}$"
+               placeholder="AIS Commons UDP Port (optional)" value="{{ list_value_by_tags('aiscommons_udp_port',m) }}" />
+      </div>
+    </label>
+  </div>
   <!-- AIS Friends -->
   <div class="col-12 form-check">
     <input type="checkbox" class="form-check-input me-1" name="ais_feed_aisfriends--is_enabled"
@@ -641,6 +661,7 @@
     ["1090uk--is_enabled", "TNUK_FIELDS", ["1090uk--key"]],
     ["sdrmap--is_enabled", "SM_FIELDS", ["sdrmap--user", "sdrmap--key"]],
     ["ais_feed_aiscatcher--is_enabled", "AISCATCHER_FIELDS", ["aiscatcher_feeder_key"]],
+    ["ais_feed_aiscommons--is_enabled", "AISCOMMONS_FIELDS", []],
     ["ais_feed_aisfriends--is_enabled", "AISFRIENDS_FIELDS", ["aisfriends_udp_port"]],
     ["ais_feed_aishub--is_enabled", "AISHUB_FIELDS", ["aishub_udp_port"]],
     ["ais_feed_boatbeacon--is_enabled", "BOATBEACON_FIELDS", ["ais_boatbeacon_udp_port"]],
