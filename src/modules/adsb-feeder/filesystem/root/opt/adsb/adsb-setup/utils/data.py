@@ -415,6 +415,16 @@ class Data:
             mlat_config="mlat,feed.planelookout.com,31090",
             policy="",
         ),
+        NetConfig(
+            identifier="koluje",
+            name="Kołuje",
+            website="https://koluje.pl/",
+            links=["https://adsb.koluje.pl/status"],
+            ordinal=224,
+            adsb_config="adsb,feed.koluje.pl,30004,beast_reduce_plus_out",
+            mlat_config="",
+            policy="https://adsb.koluje.pl/prywatnosc.html",
+        ),
     ]
 
     # load custom aggregators from csv file
