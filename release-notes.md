@@ -1,5 +1,6 @@
 Changes since v3.0.16
 =======
+- aggregators: add Kołuje
 - aggregators: fix AirNav Radar status
 - AIS: support IP:port format for pocketmariner
 
