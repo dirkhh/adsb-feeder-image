@@ -51,6 +51,7 @@ These ADS-B aggregators are also supported:
 - [Fly Italy Adsb](https://flyitalyadsb.com)
 - [FlyOverhead](https://flyoverhead.com/)
 - [hpradar](https://skylink.hpradar.com/)
+- [Kołuje](https://koluje.pl/)
 - [map.flights](https://map.flights)
 - [mlat.uk](https://mlat.uk)
 - [OpenSky Network](https://opensky-network.org)

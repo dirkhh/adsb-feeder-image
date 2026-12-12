@@ -1,7 +1,8 @@
 Changes since v3.0.16
 =======
-- AIS: add UlsterRadar
+- aggregators: add Koluje
 - aggregators: fix AirNav Radar status
+- AIS: add UlsterRadar
 - AIS: support IP:port format for pocketmariner
 
 > [!NOTE]
