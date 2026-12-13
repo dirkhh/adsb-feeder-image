@@ -57,7 +57,8 @@ sanitize_vars = [
 ] + [k for k in config if re.match(r"ULTRAFEEDER_\w+_UUID$", k)]
 
 for name in sanitize_vars:
-    item = config[name]
+    # a config restored from an older backup may not have every name yet
+    item = config.get(name, "")
     pairs = []
     if type(item) == list:
         count = 0
