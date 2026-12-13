@@ -1,5 +1,6 @@
 Changes since v3.0.16
 =======
+- AIS: add UlsterRadar (Shipfeeder ULSTERRADAR_STATION_ID / ULSTERRADAR_FEEDER_KEY)
 - aggregators: fix AirNav Radar status
 - AIS: support IP:port format for pocketmariner
 
