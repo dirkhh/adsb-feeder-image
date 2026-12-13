@@ -53,6 +53,7 @@ from utils.auth import WebAuth
 from utils.background import Background
 from utils.config import (
     config_lock,
+    read_values_from_config_json,
     read_values_from_env_file,
     write_values_to_config_json,
     write_values_to_env_file,
@@ -1267,6 +1268,18 @@ class AdsbIm:
         for e in self._d._env:
             e._reconcile(e._value, pull=("norestore" not in e.tags))
             print_err(f"{'wrote out' if 'norestore' in e.tags else 'read in'} {e.name}: {e.value}")
+
+        # a backup from an older version may not have every setting; those keep the running value.
+        # Write them to config.json too, so the value is on disk and the diagnostics sanitizer
+        # (scripts/search-replace.py) can redact it from the log lines above.
+        with config_lock:
+            file_values = read_values_from_config_json(no_cache=True)
+            missing = {e.name: e._value for e in self._d._env if e.name not in file_values}
+            if missing:
+                file_values.update(missing)
+                write_values_to_config_json(
+                    file_values, reason=f"restore: keep {len(missing)} setting(s) the backup didn't have"
+                )
 
         # finally make sure that a couple of the key settings are up to date
         self.update_boardname()
