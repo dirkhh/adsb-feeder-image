@@ -442,6 +442,25 @@
       <a href="https://sea.hpradar.com/">HPRadar</a> is a free aggregator for AIS (and ADS-B) data.
     </label>
   </div>
+  <!--     UlsterRadar    -->
+  <div class="col-12 form-check">
+    <input type="checkbox" class="form-check-input me-1" name="ais_feed_ulsterradar--is_enabled"
+           id="ais_feed_ulsterradar--is_enabled" {{ nonadsb_enabled("ais_feed_ulsterradar", m) }} />
+    <label class="mx-1 w-auto" for="ais_feed_ulsterradar--is_enabled">
+      <a href="https://ulsterradar.com/">UlsterRadar</a> is an independent flight and ship tracking network (it also
+      takes ADS-B, see above).
+      <div class="form-group" id="ULSTERRADAR_AIS_FIELDS">
+        <label for="ais_ulsterradar_station_id">Get a Station ID and Feeder Key by
+          <a href="https://ulsterradar.com/add-ais">registering your AIS station</a> (free, no account needed).
+        </label>
+        <input type="text" id="ais_ulsterradar_station_id" name="ais_ulsterradar_station_id" class="form-control w-75"
+               pattern="^[A-Za-z0-9_-]{3,40}$"
+               placeholder="UlsterRadar Station ID (AIS-...)" value="{{ list_value_by_tags('ais_ulsterradar_station_id',m) }}" />
+        <input type="text" id="ais_ulsterradar_feeder_key" name="ais_ulsterradar_feeder_key" class="form-control w-75"
+               placeholder="UlsterRadar Feeder Key" value="{{ list_value_by_tags('ais_ulsterradar_feeder_key',m) }}" />
+      </div>
+    </label>
+  </div>
   <!--     sdrmap    -->
   <div class="col-12 form-check">
     <input type="checkbox" class="form-check-input me-1" name="ais_feed_sdrmap--is_enabled"
@@ -641,6 +660,7 @@
     ["1090uk--is_enabled", "TNUK_FIELDS", ["1090uk--key"]],
     ["sdrmap--is_enabled", "SM_FIELDS", ["sdrmap--user", "sdrmap--key"]],
     ["ais_feed_aiscatcher--is_enabled", "AISCATCHER_FIELDS", ["aiscatcher_feeder_key"]],
+    ["ais_feed_ulsterradar--is_enabled", "ULSTERRADAR_AIS_FIELDS", ["ais_ulsterradar_station_id", "ais_ulsterradar_feeder_key"]],
     ["ais_feed_aisfriends--is_enabled", "AISFRIENDS_FIELDS", ["aisfriends_udp_port"]],
     ["ais_feed_aishub--is_enabled", "AISHUB_FIELDS", ["aishub_udp_port"]],
     ["ais_feed_boatbeacon--is_enabled", "BOATBEACON_FIELDS", ["ais_boatbeacon_udp_port"]],

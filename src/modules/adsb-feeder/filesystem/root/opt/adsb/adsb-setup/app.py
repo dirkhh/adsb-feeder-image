@@ -3351,6 +3351,9 @@ class AdsbIm:
                 self._d.env_by_tags("aisfriends_udp_port").list_set(0, "")
             if not self._d.env_by_tags("ais_feed_aiscatcher").list_get(0):
                 self._d.env_by_tags("aiscatcher_feeder_key").list_set(0, "")
+            if not self._d.env_by_tags("ais_feed_ulsterradar").list_get(0):
+                self._d.env_by_tags("ais_ulsterradar_station_id").list_set(0, "")
+                self._d.env_by_tags("ais_ulsterradar_feeder_key").list_set(0, "")
 
             if self._d.env_by_tags("ais_feed_sdrmap").list_get(0):
                 ais_sdrmap_user = self._d.env_by_tags(["sdrmap", "user"]).list_get(0)

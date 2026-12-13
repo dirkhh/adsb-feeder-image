@@ -82,6 +82,7 @@ For AIS, the image currently supports these community aggregators
 - [AISHub](https://www.aishub.net/)
 - [HPRadar](https://sea.hpradar.com/)
 - [sdrmap](https://sdrmap.org/)
+- [UlsterRadar](https://ulsterradar.com/)
 
 As well as a number of commercial AIS aggregators
 - [MarineTraffic](https://www.marinetraffic.com/)
