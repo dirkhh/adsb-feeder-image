@@ -680,7 +680,6 @@
     ["1090uk--is_enabled", "TNUK_FIELDS", ["1090uk--key"]],
     ["sdrmap--is_enabled", "SM_FIELDS", ["sdrmap--user", "sdrmap--key"]],
     ["ais_feed_aiscatcher--is_enabled", "AISCATCHER_FIELDS", ["aiscatcher_feeder_key"]],
-    ["ais_feed_aiscommons--is_enabled", "AISCOMMONS_FIELDS", []],
     ["ais_feed_aisfriends--is_enabled", "AISFRIENDS_FIELDS", ["aisfriends_udp_port"]],
     ["ais_feed_aishub--is_enabled", "AISHUB_FIELDS", ["aishub_udp_port"]],
     ["ais_feed_boatbeacon--is_enabled", "BOATBEACON_FIELDS", ["ais_boatbeacon_udp_port"]],
@@ -731,6 +730,15 @@
   $(document.getElementById("ais_feed_shipxplorer--is_enabled")).on("click", shipxplorer_update);
   $("input[name='ais_shipxplorer_method']").on("click", shipxplorer_update);
   shipxplorer_update();
+  // AIS Commons: the port is optional but has a pattern; disable it when hidden so a half-typed
+  // value can't fail pattern validation and block Apply
+  function aiscommons_update() {
+    let enabled = $(document.getElementById("ais_feed_aiscommons--is_enabled")).prop("checked");
+    $(document.getElementById("AISCOMMONS_FIELDS")).toggle(enabled);
+    $(document.getElementById("aiscommons_udp_port")).prop("disabled", !enabled);
+  }
+  $(document.getElementById("ais_feed_aiscommons--is_enabled")).on("click", aiscommons_update);
+  aiscommons_update();
   // UlsterRadar AIS: like ShipXplorer, the fields are required only while the feed is ticked and
   // disabled otherwise, so a half typed hidden value can't block Apply
   function ulsterradar_ais_update() {

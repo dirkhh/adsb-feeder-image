@@ -3358,8 +3358,6 @@ class AdsbIm:
 
             if not self._d.env_by_tags("ais_feed_airframes").list_get(0):
                 self._d.env_by_tags("ais_airframes_station_id").list_set(0, "")
-            if not self._d.env_by_tags("ais_feed_aiscommons").list_get(0):
-                self._d.env_by_tags("aiscommons_udp_port").list_set(0, "")
             if not self._d.env_by_tags("ais_feed_aisfriends").list_get(0):
                 self._d.env_by_tags("aisfriends_udp_port").list_set(0, "")
             if not self._d.env_by_tags("ais_feed_aiscatcher").list_get(0):
@@ -3371,8 +3369,10 @@ class AdsbIm:
                 ais_sdrmap_user = ""
             self._d.env_by_tags("ais_sdrmap_user").list_set(0, ais_sdrmap_user)
 
-        # not under run_shipfeeder: turning UlsterRadar off must clear its credentials even while
+        # not under run_shipfeeder: turning these feeds off must clear their values even while
         # no AIS source is configured, or they would come back when it is turned on again
+        if not self._d.env_by_tags("ais_feed_aiscommons").list_get(0):
+            self._d.env_by_tags("aiscommons_udp_port").list_set(0, "")
         if not self._d.env_by_tags("ais_feed_ulsterradar").list_get(0):
             self._d.env_by_tags("ais_ulsterradar_station_id").list_set(0, "")
             self._d.env_by_tags("ais_ulsterradar_feeder_key").list_set(0, "")
