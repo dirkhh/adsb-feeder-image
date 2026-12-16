@@ -1277,9 +1277,7 @@ class AdsbIm:
             missing = {e.name: e._value for e in self._d._env if e.name not in file_values}
             if missing:
                 file_values.update(missing)
-                write_values_to_config_json(
-                    file_values, reason=f"restore: keep {len(missing)} setting(s) the backup didn't have"
-                )
+                write_values_to_config_json(file_values, reason=f"restore: keep {len(missing)} setting(s) the backup didn't have")
 
         # finally make sure that a couple of the key settings are up to date
         self.update_boardname()
