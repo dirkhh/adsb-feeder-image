@@ -1,5 +1,6 @@
 Changes since v3.0.16
 =======
+- UI cleanup: small fix to button sizes and color contrast
 - aggregators: add FRL Radar
 - aggregators: add Koluje
 - aggregators: fix AirNav Radar status
