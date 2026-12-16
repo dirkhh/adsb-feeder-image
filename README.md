@@ -57,6 +57,8 @@ These ADS-B aggregators are also supported:
 - [Plane Finder](https://planefinder.net)
 - [Plane.watch](https://plane.watch)
 - [planedata.io](https://planedata.io/)
+- [PlaneLookout](https://planelookout.com/)
+- [Planescope](https://planescope.app/)
 - [Planespotters.net](http://planespotters.net)
 - [PlaneTrack](https://planetrack.ai/)
 - [Radar Virtuel](https://www.radarvirtuel.com)
