@@ -96,6 +96,7 @@ For AIS, the image currently supports these community aggregators
 As well as a number of commercial AIS aggregators
 - [MarineTraffic](https://www.marinetraffic.com/)
 - [MyShipTracking](https://www.myshiptracking.com/)
+- [SanNetwork](https://www.sannetwork.net/)
 - [shipfinder](https://shipfinder.co/about)
 - [ShippingExplorer](https://www.shippingexplorer.net/)
 - [ShipXplorer](https://www.shipxplorer.com/)

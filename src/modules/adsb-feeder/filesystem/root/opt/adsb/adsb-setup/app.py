@@ -3349,6 +3349,8 @@ class AdsbIm:
                 self._d.env_by_tags("ais_myshiptracking_udp_port").list_set(0, "")
             if not self._d.env_by_tags("ais_feed_vesselfinder").list_get(0):
                 self._d.env_by_tags("ais_vesselfinder_udp_port").list_set(0, "")
+            if not self._d.env_by_tags("ais_feed_sannetwork").list_get(0):
+                self._d.env_by_tags("ais_sannetwork_tcp_port").list_set(0, "")
             if not self._d.env_by_tags("ais_feed_shippingexplorer").list_get(0):
                 self._d.env_by_tags("ais_shippingexplorer_udp_port").list_set(0, "")
             if not self._d.env_by_tags("ais_feed_vesseltracker").list_get(0):

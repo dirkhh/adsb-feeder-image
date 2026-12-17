@@ -8,6 +8,7 @@ Changes since v3.0.16
 - aggregators: AvioADSB now takes MLAT data
 - ACARS: add AvioADSB as ACARS / VDL2 / HFDL aggregator
 - AIS: add ADSBItalia
+- AIS: add SanNetwork
 - AIS: add mlat.uk
 - AIS: add Open Waters
 - AIS: add AIS Commons
