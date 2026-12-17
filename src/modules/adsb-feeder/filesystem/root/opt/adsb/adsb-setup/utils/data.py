@@ -1084,7 +1084,6 @@ class Data:
         Env("AIS_SDRMAP_USER", default=[""], tags=["ais_sdrmap_user"]),
         Env("AIS_SHIPFINDER_SHAREDATA", default=[""], tags=["ais_feed_shipfinder", "is_enabled"]),
         Env("AIS_FEED_SANNETWORK", default=[False], tags=["ais_feed_sannetwork", "is_enabled"]),
-
         Env("AIS_FEED_SKYDEX", default=[False], tags=["ais_feed_skydex", "is_enabled"]),
         Env("AIS_FEED_SHIPPINGEXPLORER", default=[False], tags=["ais_feed_shippingexplorer", "is_enabled"]),
         Env("AIS_FEED_ULSTERRADAR", default=[False], tags=["ais_feed_ulsterradar", "is_enabled"]),
