@@ -435,6 +435,16 @@ class Data:
             mlat_config="",
             policy="https://adsb.koluje.pl/prywatnosc.html",
         ),
+        NetConfig(
+            identifier="squawk",
+            name="Squawk",
+            website="https://getsquawk.app/",
+            links=[""],
+            ordinal=230,
+            adsb_config="adsb,feed.getsquawk.app,30004,beast_reduce_plus_out",
+            mlat_config="",
+            policy="https://getsquawk.app/privacy",
+        ),
     ]
 
     # load custom aggregators from csv file

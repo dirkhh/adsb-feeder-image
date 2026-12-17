@@ -66,6 +66,7 @@ These ADS-B aggregators are also supported:
 - [RealTraffic](https://flyrealtraffic.com/)
 - [sdrmap](https://sdrmap.org/)
 - [Skydex](https://feed.skydex.online/)
+- [Squawk](https://getsquawk.app/)
 - [TailNav](https://tailnav.com)
 - [Metar Atlas](https://metaratlas.com/)
 - [TheAirTraffic](http://theairtraffic.com)
