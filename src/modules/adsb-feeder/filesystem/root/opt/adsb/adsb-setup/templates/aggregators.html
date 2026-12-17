@@ -391,15 +391,8 @@
            id="ais_feed_adsbnetwork--is_enabled" {{ nonadsb_enabled("ais_feed_adsbnetwork", m) }} />
     <label class="mx-1 w-auto" for="ais_feed_adsbnetwork--is_enabled">
       <a href="https://ais.adsbnetwork.com/">ADSB-Network</a> (RadarVirtuel) is a free AIS aggregator.
-      No sign-up needed; your station is identified by name on their AIS map.
-      <div class="form-group" id="ADSBNETWORK_AIS_FIELDS">
-        <label for="ais_radarvirtuel_station_id">Choose a station name. It will be shown on the
-          <a href="https://ais.adsbnetwork.com/">ADSB-Network AIS map</a>.
-        </label>
-        <input type="text" id="ais_radarvirtuel_station_id" name="ais_radarvirtuel_station_id" class="form-control w-75"
-               placeholder="Station Name"
-               value="{{ list_value_by_tags('ais_radarvirtuel_station_id',m) or list_value_by_tags(['site_name'], m) }}" />
-      </div>
+      No sign-up needed. Your station ID is taken from your RadarVirtuel ADS-B station (if enabled),
+      otherwise it defaults to your nearest airport ICAO code with <code>00</code> appended.
     </label>
   </div>
   <!-- ADSBItalia -->
@@ -1016,14 +1009,6 @@
   }
   $(document.getElementById("ais_feed_aisaprsfi--is_enabled")).on("click", aprsfi_update);
   aprsfi_update();
-  // ADSB-Network: station ID is required when enabled
-  function adsbnetwork_ais_update() {
-    let enabled = $(document.getElementById("ais_feed_adsbnetwork--is_enabled")).prop("checked");
-    $(document.getElementById("ADSBNETWORK_AIS_FIELDS")).toggle(enabled);
-    $(document.getElementById("ais_radarvirtuel_station_id")).prop("required", enabled).prop("disabled", !enabled);
-  }
-  $(document.getElementById("ais_feed_adsbnetwork--is_enabled")).on("click", adsbnetwork_ais_update);
-  adsbnetwork_ais_update();
 
   $(document).ready(function () {
     $(".with-checkbox").each(function () {
