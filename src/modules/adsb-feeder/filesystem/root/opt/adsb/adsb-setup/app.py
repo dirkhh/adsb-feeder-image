@@ -3342,6 +3342,7 @@ class AdsbIm:
             if not self._d.env_by_tags("ais_feed_marinetraffic").list_get(0):
                 self._d.env_by_tags("ais_marinetraffic_udp_port").list_set(0, "")
             if not self._d.env_by_tags("ais_feed_aisaprsfi").list_get(0):
+                self._d.env_by_tags("ais_aprsfi_station_id").list_set(0, "")
                 self._d.env_by_tags("ais_aprsfi_feeder_key").list_set(0, "")
             if not self._d.env_by_tags("ais_feed_boatbeacon").list_get(0):
                 self._d.env_by_tags("ais_boatbeacon_udp_port").list_set(0, "")

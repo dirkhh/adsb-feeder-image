@@ -87,6 +87,7 @@ For AIS, the image currently supports these community aggregators
 - [AIS Commons](https://aiscommons.org/)
 - [AIS Friends](https://aisfriends.com/)
 - [AISHub](https://www.aishub.net/)
+- [APRS.fi](https://aprs.fi/)
 - [HPRadar](https://sea.hpradar.com/)
 - [mlat.uk](https://www.mlat.uk/contribute#ais)
 - [Open Waters](https://openwaters.io/ais/)

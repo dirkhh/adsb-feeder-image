@@ -1100,6 +1100,7 @@ class Data:
         Env("AISCOMMONS_UDP_PORT", default=[""], tags=["aiscommons_udp_port"]),
         Env("AISFRIENDS_UDP_PORT", default=[""], tags=["aisfriends_udp_port"]),
         Env("AISHUB_UDP_PORT", default=[""], tags=["aishub_udp_port"]),
+        Env("AIS_APRSFI_STATION_ID", default=[""], tags=["ais_aprsfi_station_id"]),
         Env("AIS_APRSFI_FEEDER_KEY", default=[""], tags=["ais_aprsfi_feeder_key"]),
         Env("AIS_BOATBEACON_UDP_PORT", default=[""], tags=["ais_boatbeacon_udp_port"]),
         Env("AIS_HPRADAR_UDP_PORT", default=["4010"], tags=["ais_hpradar_udp_port"]),
