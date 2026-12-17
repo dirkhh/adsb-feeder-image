@@ -3360,6 +3360,8 @@ class AdsbIm:
             if not self._d.env_by_tags("ais_feed_aishub").list_get(0):
                 self._d.env_by_tags("aishub_udp_port").list_set(0, "")
 
+            if not self._d.env_by_tags("ais_feed_aisvesseltracker").list_get(0):
+                self._d.env_by_tags("ais_aisvesseltracker_udp_port").list_set(0, "")
             if not self._d.env_by_tags("ais_feed_adsbitalia").list_get(0):
                 self._d.env_by_tags("ais_adsbitalia_station_id").list_set(0, "")
             if not self._d.env_by_tags("ais_feed_airframes").list_get(0):

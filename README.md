@@ -94,6 +94,7 @@ For AIS, the image currently supports these community aggregators
 - [UlsterRadar](https://ulsterradar.com/)
 
 As well as a number of commercial AIS aggregators
+- [AisVesselTracker](https://aisvesseltracker.com/) (Voyage Radar)
 - [MarineTraffic](https://www.marinetraffic.com/)
 - [MyShipTracking](https://www.myshiptracking.com/)
 - [SanNetwork](https://www.sannetwork.net/)
