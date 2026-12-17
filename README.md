@@ -87,6 +87,7 @@ For AIS, the image currently supports these community aggregators
 - [AIS Catcher](https://aiscatcher.org/)
 - [AIS Commons](https://aiscommons.org/)
 - [AIS Friends](https://aisfriends.com/)
+- [Gangway AIS](https://gangwayais.com/)
 - [AISHub](https://www.aishub.net/)
 - [AIS Trail](https://aistrail.com/)
 - [APRS.fi](https://aprs.fi/)
