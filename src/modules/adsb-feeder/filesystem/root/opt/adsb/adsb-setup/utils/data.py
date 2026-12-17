@@ -681,6 +681,8 @@ class Data:
             default=[""],
             tags=["radarvirtuel", "key"],
         ),
+        Env("FEEDER_RV_STATION_UID", default=[""], tags=["rv_station_uid"]),
+        Env("FEEDER_RV_STATION_ID", default=[""], tags=["rv_station_id"]),
         Env(
             "FEEDER_PLANEWATCH_API_KEY",
             default=[""],

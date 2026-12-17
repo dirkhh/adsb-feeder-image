@@ -482,6 +482,22 @@ preserve_rv_data() {
 
 preserve_rv_data radarvirtuel /opt/adsb/config/rv_data
 
+# Also persist the main feeder station data to config.json for backup/restore portability
+if [ -f /opt/adsb/config/rv_data/station_uid.txt ]; then
+    _rv_uid=$(< /opt/adsb/config/rv_data/station_uid.txt)
+    _rv_id=$(cat /opt/adsb/config/rv_data/station_id.txt 2>/dev/null || true)
+    _tmp=$(mktemp)
+    if jq --arg uid "$_rv_uid" --arg id "$_rv_id" \
+            '.FEEDER_RV_STATION_UID = [$uid] | .FEEDER_RV_STATION_ID = [$id]' \
+            /opt/adsb/config/config.json > "$_tmp"; then
+        mv "$_tmp" /opt/adsb/config/config.json
+        echo "$(date -u +"%FT%T.%3NZ") saved RadarVirtuel station data to config.json"
+    else
+        rm -f "$_tmp"
+    fi
+fi
+unset _rv_uid _rv_id _tmp
+
 # stage2 containers are named radarvirtuel_1, radarvirtuel_2, ...
 for _rv_container in $(docker ps --format '{{.Names}}' 2>/dev/null | grep -E '^radarvirtuel_[0-9]+$'); do
     _rv_num="${_rv_container#radarvirtuel_}"

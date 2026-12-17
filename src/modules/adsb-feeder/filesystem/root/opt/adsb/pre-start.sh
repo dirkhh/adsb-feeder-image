@@ -91,6 +91,22 @@ if [ ! -f config.json ] ; then
     bash /opt/adsb/create-json-from-env.sh
 fi
 
+# Restore RadarVirtuel station data files from config.json if the volume data is missing
+# (covers the case where a user restores a config backup to a new system)
+if [ -f /opt/adsb/config/config.json ] && command -v jq &>/dev/null; then
+    if [ ! -f /opt/adsb/config/rv_data/station_uid.txt ]; then
+        _rv_uid=$(jq -r '(.FEEDER_RV_STATION_UID // [""])[0]' /opt/adsb/config/config.json)
+        _rv_id=$(jq  -r '(.FEEDER_RV_STATION_ID  // [""])[0]' /opt/adsb/config/config.json)
+        if [ -n "$_rv_uid" ] || [ -n "$_rv_id" ]; then
+            mkdir -p /opt/adsb/config/rv_data
+            [ -n "$_rv_uid" ] && printf '%s' "$_rv_uid" > /opt/adsb/config/rv_data/station_uid.txt
+            [ -n "$_rv_id"  ] && printf '%s' "$_rv_id"  > /opt/adsb/config/rv_data/station_id.txt
+            echo "$(date -u +"%FT%T.%3NZ") adsb-setup: restored RadarVirtuel station data from config.json"
+        fi
+        unset _rv_uid _rv_id
+    fi
+fi
+
 # remember that we handled the housekeeping for this version
 cp /opt/adsb/adsb.im.version /opt/adsb/finish-update.done
 
