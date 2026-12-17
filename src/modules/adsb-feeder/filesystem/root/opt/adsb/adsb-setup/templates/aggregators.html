@@ -471,6 +471,15 @@
       <a href="https://sea.hpradar.com/">HPRadar</a> is a free aggregator for AIS (and ADS-B) data.
     </label>
   </div>
+  <!--     mlat.uk    -->
+  <div class="col-12 form-check">
+    <input type="checkbox" class="form-check-input me-1" name="ais_feed_mlatuk--is_enabled"
+           id="ais_feed_mlatuk--is_enabled" {{ nonadsb_enabled("ais_feed_mlatuk", m) }} />
+    <label class="mx-1 w-auto" for="ais_feed_mlatuk--is_enabled">
+      <a href="https://www.mlat.uk/contribute#ais">mlat.uk</a> is a UK AIS network linked to ShipFinder. No
+      account needed; your station appears on their coverage map.
+    </label>
+  </div>
   <!--     UlsterRadar    -->
   <div class="col-12 form-check">
     <input type="checkbox" class="form-check-input me-1" name="ais_feed_ulsterradar--is_enabled"

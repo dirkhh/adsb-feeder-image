@@ -1069,6 +1069,7 @@ class Data:
         Env("AIS_FEED_AISAPRSFI", default=[False], tags=["ais_feed_aisaprsfi", "is_enabled"]),
         Env("AIS_FEED_AISBOATBEACON", default=[False], tags=["ais_feed_boatbeacon", "is_enabled"]),
         Env("AIS_FEED_AISHPRADAR", default=[False], tags=["ais_feed_ais_hpradar", "is_enabled"]),
+        Env("AIS_MLATUK_SHAREDATA", default=[""], tags=["ais_feed_mlatuk", "is_enabled"]),
         Env("AIS_FEED_AISMARINETRAFFIC", default=[False], tags=["ais_feed_marinetraffic", "is_enabled"]),
         Env("AIS_FEED_AISMYSHIPTRACKING", default=[False], tags=["ais_feed_myshiptracking", "is_enabled"]),
         Env("AIS_OPENWATERS_SHAREDATA", default=[""], tags=["ais_feed_openwaters", "is_enabled"]),
