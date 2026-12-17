@@ -81,6 +81,7 @@ For ACARS / VDL2 / HFDL the image currently supports
 - [AvioADSB](https://avioadsb.org/acars)
 
 For AIS, the image currently supports these community aggregators
+- [ADSBItalia](https://adsbitalia.it/marine/)
 - [airframes.io](https://airframes.io)
 - [AIS Catcher](https://aiscatcher.org/)
 - [AIS Commons](https://aiscommons.org/)

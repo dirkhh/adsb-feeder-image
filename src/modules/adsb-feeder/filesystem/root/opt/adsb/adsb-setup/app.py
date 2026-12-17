@@ -3356,6 +3356,8 @@ class AdsbIm:
             if not self._d.env_by_tags("ais_feed_aishub").list_get(0):
                 self._d.env_by_tags("aishub_udp_port").list_set(0, "")
 
+            if not self._d.env_by_tags("ais_feed_adsbitalia").list_get(0):
+                self._d.env_by_tags("ais_adsbitalia_station_id").list_set(0, "")
             if not self._d.env_by_tags("ais_feed_airframes").list_get(0):
                 self._d.env_by_tags("ais_airframes_station_id").list_set(0, "")
             if not self._d.env_by_tags("ais_feed_aisfriends").list_get(0):
@@ -3481,6 +3483,10 @@ class AdsbIm:
         self._d.env_by_tags("feed_string_hfdl_tcp").value = feed_hfdl_tcp.rstrip(";")
 
         # AIS stuff -- this needs to be extended for stage 2
+        self._d.env_by_tags("ais_adsbitalia_station_id").list_set(
+            0,
+            (self._d.env_by_tags("ais_station_name").value if self._d.list_is_enabled(["ais_feed_adsbitalia"], idx=0) else ""),
+        )
         self._d.env_by_tags("ais_airframes_station_id").list_set(
             0,
             (self._d.env_by_tags("ais_station_name").value if self._d.list_is_enabled(["ais_feed_airframes"], idx=0) else ""),

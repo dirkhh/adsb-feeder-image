@@ -385,6 +385,15 @@
   {% if is_enabled('shipfeeder') %}
   <h3 class="note-primary">AIS</h3>
   <div class="col-12 mt-3 mb-1 h5">Select the AIS aggregators you want to feed:</div>
+  <!-- ADSBItalia -->
+  <div class="col-12 form-check">
+    <input type="checkbox" class="form-check-input me-1" name="ais_feed_adsbitalia--is_enabled"
+           id="ais_feed_adsbitalia--is_enabled" {{ nonadsb_enabled("ais_feed_adsbitalia", m) }} />
+    <label class="mx-1 w-auto" for="ais_feed_adsbitalia--is_enabled">
+      <a href="https://adsbitalia.it/marine/">ADSBItalia</a> is an Italian community aggregator for AIS (and ADS-B) data.
+      No sign-up needed; your AIS station name is used as the station ID on their map.
+    </label>
+  </div>
   <!-- Airframes.io -->
   <div class="col-12 form-check mb-2">
     <input type="checkbox" class="form-check-input me-1" name="ais_feed_airframes--is_enabled"
