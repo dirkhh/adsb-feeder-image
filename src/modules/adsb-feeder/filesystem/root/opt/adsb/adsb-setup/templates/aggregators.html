@@ -489,6 +489,20 @@
       </div>
     </label>
   </div>
+  <!-- AIS Trail -->
+  <div class="col-12 form-check">
+    <input type="checkbox" class="form-check-input me-1" name="ais_feed_aistrail--is_enabled"
+           id="ais_feed_aistrail--is_enabled" {{ nonadsb_enabled("ais_feed_aistrail", m) }} />
+    <label class="mx-1 w-auto" for="ais_feed_aistrail--is_enabled">
+      <a href="https://aistrail.com/">AIS Trail</a> is a free AIS aggregator. No account required; get a feeder key by
+      <a href="https://app.aistrail.com/stations/new">registering your station</a>.
+      <div class="form-group" id="AISTRAIL_FIELDS">
+        <label for="ais_aistrail_feeder_key">AIS Trail Feeder Key</label>
+        <input type="text" id="ais_aistrail_feeder_key" name="ais_aistrail_feeder_key" class="form-control w-75"
+               placeholder="AIS Trail Feeder Key" value="{{ list_value_by_tags('ais_aistrail_feeder_key',m) }}" />
+      </div>
+    </label>
+  </div>
   <!-- APRS.fi -->
   <div class="col-12 form-check">
     <input type="checkbox" class="form-check-input me-1" name="ais_feed_aisaprsfi--is_enabled"
@@ -866,6 +880,7 @@
     ["ais_feed_aiscatcher--is_enabled", "AISCATCHER_FIELDS", ["aiscatcher_feeder_key"]],
     ["ais_feed_aisfriends--is_enabled", "AISFRIENDS_FIELDS", ["aisfriends_udp_port"]],
     ["ais_feed_aishub--is_enabled", "AISHUB_FIELDS", ["aishub_udp_port"]],
+    ["ais_feed_aistrail--is_enabled", "AISTRAIL_FIELDS", ["ais_aistrail_feeder_key"]],
     ["ais_feed_boatbeacon--is_enabled", "BOATBEACON_FIELDS", ["ais_boatbeacon_udp_port"]],
     ["ais_feed_sdrmap--is_enabled", "SDRMAP_FIELDS", ["ais_sdrmap_udp_port"]],
     ["ais_feed_skydex--is_enabled", "SKYDEX_FIELDS", ["ais_skydex_feeder_key"]],

@@ -88,6 +88,7 @@ For AIS, the image currently supports these community aggregators
 - [AIS Commons](https://aiscommons.org/)
 - [AIS Friends](https://aisfriends.com/)
 - [AISHub](https://www.aishub.net/)
+- [AIS Trail](https://aistrail.com/)
 - [APRS.fi](https://aprs.fi/)
 - [HPRadar](https://sea.hpradar.com/)
 - [mlat.uk](https://www.mlat.uk/contribute#ais)

@@ -3365,6 +3365,8 @@ class AdsbIm:
                 self._d.env_by_tags("ais_vesseltracker_udp_port").list_set(0, "")
             if not self._d.env_by_tags("ais_feed_aishub").list_get(0):
                 self._d.env_by_tags("aishub_udp_port").list_set(0, "")
+            if not self._d.env_by_tags("ais_feed_aistrail").list_get(0):
+                self._d.env_by_tags("ais_aistrail_feeder_key").list_set(0, "")
 
             if not self._d.env_by_tags("ais_feed_arksignal").list_get(0):
                 self._d.env_by_tags("ais_arksignal_feeder_key").list_set(0, "")
