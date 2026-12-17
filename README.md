@@ -98,6 +98,7 @@ As well as a number of commercial AIS aggregators
 - [MarineTraffic](https://www.marinetraffic.com/)
 - [MyShipTracking](https://www.myshiptracking.com/)
 - [SanNetwork](https://www.sannetwork.net/)
+- [Skydex](https://skydex.online/)
 - [shipfinder](https://shipfinder.co/about)
 - [Telltale](https://telltaleapp.ca/)
 - [ShippingExplorer](https://www.shippingexplorer.net/)

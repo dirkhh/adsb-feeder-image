@@ -3351,6 +3351,8 @@ class AdsbIm:
                 self._d.env_by_tags("ais_vesselfinder_udp_port").list_set(0, "")
             if not self._d.env_by_tags("ais_feed_sannetwork").list_get(0):
                 self._d.env_by_tags("ais_sannetwork_tcp_port").list_set(0, "")
+            if not self._d.env_by_tags("ais_feed_skydex").list_get(0):
+                self._d.env_by_tags("ais_skydex_feeder_key").list_set(0, "")
             if not self._d.env_by_tags("ais_feed_shippingexplorer").list_get(0):
                 self._d.env_by_tags("ais_shippingexplorer_udp_port").list_set(0, "")
             if not self._d.env_by_tags("ais_feed_telltale").list_get(0):
