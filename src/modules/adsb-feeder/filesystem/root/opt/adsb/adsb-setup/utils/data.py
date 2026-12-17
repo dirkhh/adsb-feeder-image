@@ -1085,6 +1085,7 @@ class Data:
         # dedicated UDP port; empty means "not chosen yet" and is inferred from the other settings
         Env("_ADSBIM_STATE_AIS_SHIPXPLORER_METHOD", default=[""], tags=["ais_shipxplorer_method"]),
         Env("AIS_FEED_VESSELFINDER", default=[False], tags=["ais_feed_vesselfinder", "is_enabled"]),
+        Env("AIS_FEED_TELLTALE", default=[False], tags=["ais_feed_telltale", "is_enabled"]),
         Env("AIS_FEED_VESSELTRACKER", default=[False], tags=["ais_feed_vesseltracker", "is_enabled"]),
         Env("AIS_ADSBITALIA_STATION_ID", default=[""], tags=["ais_adsbitalia_station_id"]),
         Env("AIS_AIRFRAMES_STATION_ID", default=[""], tags=["ais_airframes_station_id"]),
@@ -1107,6 +1108,7 @@ class Data:
         Env("AIS_SHIPXPLORER_SERIAL_NUMBER", default=[""], tags=["ais_shipxplorer_serial_number"]),
         Env("AIS_SHIPXPLORER_UDP_PORT", default=[""], tags=["ais_shipxplorer_udp_port"]),
         Env("AIS_VESSELFINDER_UDP_PORT", default=[""], tags=["ais_vesselfinder_udp_port"]),
+        Env("AIS_TELLTALE_UDP_PORT", default=[""], tags=["ais_telltale_udp_port"]),
         Env("AIS_VESSELTRACKER_UDP_PORT", default=[""], tags=["ais_vesseltracker_udp_port"]),
         Env("AIS_SX_UDP_FEEDS", default=[""], tags=["ais_sx_udp_feeds"]),
         Env("AISCATCHER_UDP_INPUTS", default=[""], tags=["aiscatcher_udp_inputs"]),

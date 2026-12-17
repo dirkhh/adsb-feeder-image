@@ -676,6 +676,22 @@
       </div>
     </div>
   </div>
+  <!--     Telltale    -->
+  <div class="col-12 form-check">
+    <input type="checkbox" class="form-check-input me-1" name="ais_feed_telltale--is_enabled"
+           id="ais_feed_telltale--is_enabled" {{ nonadsb_enabled("ais_feed_telltale", m) }} />
+    <label class="mx-1 w-auto" for="ais_feed_telltale--is_enabled">
+      <a href="https://telltaleapp.ca/">Telltale</a> is a sailing race tracker.
+      <div class="form-group" id="TELLTALE_FIELDS">
+        <label for="ais_telltale_udp_port">Get a dedicated UDP port by
+          <a href="https://telltaleapp.ca/stations/ais">adding a station</a> and enter the UDP port here.
+        </label>
+        <input type="text" id="ais_telltale_udp_port" name="ais_telltale_udp_port" class="form-control w-75"
+               pattern="^\d{3,5}$"
+               placeholder="Telltale UDP Port" value="{{ list_value_by_tags('ais_telltale_udp_port',m) }}" />
+      </div>
+    </label>
+  </div>
   <!--     VesselFinder    -->
   <div class="col-12 form-check">
     <input type="checkbox" class="form-check-input me-1" name="ais_feed_vesselfinder--is_enabled"
@@ -738,6 +754,7 @@
     ["ais_feed_sdrmap--is_enabled", "SDRMAP_FIELDS", ["ais_sdrmap_udp_port"]],
     ["ais_feed_sannetwork--is_enabled", "SANNETWORK_FIELDS", ["ais_sannetwork_tcp_port"]],
     ["ais_feed_shippingexplorer--is_enabled", "SHIPPINGEXPLORER_FIELDS", ["ais_shippingexplorer_udp_port"]],
+    ["ais_feed_telltale--is_enabled", "TELLTALE_FIELDS", ["ais_telltale_udp_port"]],
     ["ais_feed_vesselfinder--is_enabled", "VESSELFINDER_FIELDS", ["ais_vesselfinder_udp_port"]],
     ["ais_feed_marinetraffic--is_enabled", "MARINETRAFFIC_FIELDS", ["ais_marinetraffic_udp_port"]],
     ["ais_feed_myshiptracking--is_enabled", "MYSHIPTRACKING_FIELDS", ["ais_myshiptracking_udp_port"]],
