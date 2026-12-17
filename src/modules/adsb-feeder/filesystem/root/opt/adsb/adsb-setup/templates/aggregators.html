@@ -727,6 +727,23 @@
       </div>
     </label>
   </div>
+  <!--     VesselTracker    -->
+  <div class="col-12 form-check">
+    <input type="checkbox" class="form-check-input me-1" name="ais_feed_vesseltracker--is_enabled"
+           id="ais_feed_vesseltracker--is_enabled" {{ nonadsb_enabled("ais_feed_vesseltracker", m) }} />
+    <label class="mx-1 w-auto" for="ais_feed_vesseltracker--is_enabled">
+      <a href="https://www.vesseltracker.com/en/static/antenna-partner.html">VesselTracker</a> is a German commercial AIS aggregator.
+      <div class="form-group" id="VESSELTRACKER_FIELDS">
+        <label for="ais_vesseltracker_udp_port">Get a dedicated UDP port by
+          <a href="https://www.vesseltracker.com/en/static/antenna-partner.html">registering as an antenna partner</a>
+          and enter the UDP port here.
+        </label>
+        <input type="text" id="ais_vesseltracker_udp_port" name="ais_vesseltracker_udp_port"
+               class="form-control w-75" pattern="^\d{3,5}$"
+               placeholder="VesselTracker UDP Port" value="{{ list_value_by_tags('ais_vesseltracker_udp_port',m) }}" />
+      </div>
+    </label>
+  </div>
 
   <hr>
   {% endif %}
@@ -774,6 +791,7 @@
     ["ais_feed_aisvesseltracker--is_enabled", "AISVESSELTRACKER_FIELDS", ["ais_aisvesseltracker_udp_port"]],
     ["ais_feed_telltale--is_enabled", "TELLTALE_FIELDS", ["ais_telltale_udp_port"]],
     ["ais_feed_vesselfinder--is_enabled", "VESSELFINDER_FIELDS", ["ais_vesselfinder_udp_port"]],
+    ["ais_feed_vesseltracker--is_enabled", "VESSELTRACKER_FIELDS", ["ais_vesseltracker_udp_port"]],
     ["ais_feed_marinetraffic--is_enabled", "MARINETRAFFIC_FIELDS", ["ais_marinetraffic_udp_port"]],
     ["ais_feed_myshiptracking--is_enabled", "MYSHIPTRACKING_FIELDS", ["ais_myshiptracking_udp_port"]],
     ["ais_feed_shipxplorer--is_enabled", "SHIPXPLORER_FIELDS", []],

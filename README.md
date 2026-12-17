@@ -103,6 +103,7 @@ As well as a number of commercial AIS aggregators
 - [ShippingExplorer](https://www.shippingexplorer.net/)
 - [ShipXplorer](https://www.shipxplorer.com/)
 - [VesselFinder](https://stations.vesselfinder.com/)
+- [VesselTracker](https://www.vesseltracker.com/en/static/antenna-partner.html)
 
 ### Home page of an installed ADS-B Feeder Image
 

@@ -9,6 +9,7 @@ Changes since v3.0.16
 - ACARS: add AvioADSB as ACARS / VDL2 / HFDL aggregator
 - AIS: add ADSBItalia
 - AIS: add AisVesselTracker (Voyage Radar)
+- AIS: add VesselTracker
 - AIS: add Telltale
 - AIS: add SanNetwork
 - AIS: add mlat.uk
