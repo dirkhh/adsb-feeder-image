@@ -691,6 +691,21 @@
       </div>
     </div>
   </div>
+  <!--     ArkSignal    -->
+  <div class="col-12 form-check">
+    <input type="checkbox" class="form-check-input me-1" name="ais_feed_arksignal--is_enabled"
+           id="ais_feed_arksignal--is_enabled" {{ nonadsb_enabled("ais_feed_arksignal", m) }} />
+    <label class="mx-1 w-auto" for="ais_feed_arksignal--is_enabled">
+      <a href="https://arksignal.net/">ArkSignal</a> is a commercial AIS aggregator.
+      <div class="form-group" id="ARKSIGNAL_FIELDS">
+        <label for="ais_arksignal_feeder_key">Get a feeder key by
+          <a href="https://arksignal.net/my/ais">signing up at ArkSignal</a> and enter it here.
+        </label>
+        <input type="text" id="ais_arksignal_feeder_key" name="ais_arksignal_feeder_key" class="form-control w-75"
+               placeholder="ArkSignal Feeder Key" value="{{ list_value_by_tags('ais_arksignal_feeder_key',m) }}" />
+      </div>
+    </label>
+  </div>
   <!--     AisVesselTracker    -->
   <div class="col-12 form-check">
     <input type="checkbox" class="form-check-input me-1" name="ais_feed_aisvesseltracker--is_enabled"
@@ -804,6 +819,7 @@
     ["ais_feed_skydex--is_enabled", "SKYDEX_FIELDS", ["ais_skydex_feeder_key"]],
     ["ais_feed_sannetwork--is_enabled", "SANNETWORK_FIELDS", ["ais_sannetwork_tcp_port"]],
     ["ais_feed_shippingexplorer--is_enabled", "SHIPPINGEXPLORER_FIELDS", ["ais_shippingexplorer_udp_port"]],
+    ["ais_feed_arksignal--is_enabled", "ARKSIGNAL_FIELDS", ["ais_arksignal_feeder_key"]],
     ["ais_feed_aisvesseltracker--is_enabled", "AISVESSELTRACKER_FIELDS", ["ais_aisvesseltracker_udp_port"]],
     ["ais_feed_telltale--is_enabled", "TELLTALE_FIELDS", ["ais_telltale_udp_port"]],
     ["ais_feed_vesselfinder--is_enabled", "VESSELFINDER_FIELDS", ["ais_vesselfinder_udp_port"]],
