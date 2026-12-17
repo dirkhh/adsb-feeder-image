@@ -30,3 +30,4 @@ services:
     volumes:
       - "/etc/localtime:/etc/localtime:ro"
       - "/etc/timezone:/etc/timezone:ro"
+      - "./rv_data_STAGE2NUM:/data:rw"

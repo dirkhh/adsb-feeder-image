@@ -460,6 +460,35 @@ python3 /opt/adsb/adsb-setup/app.py --update-config || true # this always exits 
 # Now we know that a config.json exists and can reset the changelog seen variable so user will see changelog for this update
 cat <<< "$(jq '._ADSBIM_SEEN_CHANGELOG=false' < /opt/adsb/config/config.json)" > /opt/adsb/config/config.json.upd && mv /opt/adsb/config/config.json.upd /opt/adsb/config/config.json
 
+# RadarVirtuel persistent data migration: if a running container has station data
+# inside its ephemeral /data, extract it before the container is recreated with the
+# new persistent volume mount (which would otherwise start empty and re-register)
+preserve_rv_data() {
+    local container="$1" data_dir="$2"
+    [ -d "$data_dir" ] && return  # already migrated or freshly created
+    docker inspect "$container" &>/dev/null || return  # container doesn't exist
+
+    local uid id
+    uid=$(docker exec "$container" cat /data/station_uid.txt 2>/dev/null | tr -d '[:space:]') || true
+    id=$(docker exec  "$container" cat /data/station_id.txt  2>/dev/null | tr -d '[:space:]') || true
+
+    if [ -n "$uid" ] || [ -n "$id" ]; then
+        mkdir -p "$data_dir"
+        [ -n "$uid" ] && printf '%s' "$uid" > "$data_dir/station_uid.txt"
+        [ -n "$id"  ] && printf '%s' "$id"  > "$data_dir/station_id.txt"
+        echo "$(date -u +"%FT%T.%3NZ") preserved RadarVirtuel data ($container): uid=$uid id=$id"
+    fi
+}
+
+preserve_rv_data radarvirtuel /opt/adsb/config/rv_data
+
+# stage2 containers are named radarvirtuel_1, radarvirtuel_2, ...
+for _rv_container in $(docker ps --format '{{.Names}}' 2>/dev/null | grep -E '^radarvirtuel_[0-9]+$'); do
+    _rv_num="${_rv_container#radarvirtuel_}"
+    preserve_rv_data "$_rv_container" "/opt/adsb/config/rv_data_$_rv_num"
+done
+unset _rv_container _rv_num
+
 echo "$(date -u +"%FT%T.%3NZ") finally, trigger a container upgrade so that they match the new image"
 /opt/adsb/docker-update-adsb-im
 
