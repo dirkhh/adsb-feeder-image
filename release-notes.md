@@ -7,6 +7,7 @@ Changes since v3.0.16
 - aggregators: fix AirNav Radar status
 - aggregators: AvioADSB now takes MLAT data
 - ACARS: add AvioADSB as ACARS / VDL2 / HFDL aggregator
+- AIS: add ADSB-Network (RadarVirtuel)
 - AIS: add ADSBItalia
 - AIS: add APRS.fi
 - AIS: add AisVesselTracker (Voyage Radar)

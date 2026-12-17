@@ -3392,6 +3392,8 @@ class AdsbIm:
 
         # not under run_shipfeeder: turning these feeds off must clear their values even while
         # no AIS source is configured, or they would come back when it is turned on again
+        if not self._d.env_by_tags("ais_feed_adsbnetwork").list_get(0):
+            self._d.env_by_tags("ais_radarvirtuel_station_id").list_set(0, "")
         if not self._d.env_by_tags("ais_feed_aiscommons").list_get(0):
             self._d.env_by_tags("aiscommons_udp_port").list_set(0, "")
         if not self._d.env_by_tags("ais_feed_ulsterradar").list_get(0):
