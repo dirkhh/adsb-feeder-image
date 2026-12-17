@@ -93,6 +93,7 @@ For AIS, the image currently supports these community aggregators
 - [HPRadar](https://sea.hpradar.com/)
 - [mlat.uk](https://www.mlat.uk/contribute#ais)
 - [Open Waters](https://openwaters.io/ais/)
+- [Pelyr](https://pelyr.com/)
 - [sdrmap](https://sdrmap.org/)
 - [UlsterRadar](https://ulsterradar.com/)
 
