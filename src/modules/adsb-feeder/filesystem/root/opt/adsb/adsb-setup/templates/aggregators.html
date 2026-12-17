@@ -537,6 +537,24 @@
       </div>
     </label>
   </div>
+  <!--     MastChain    -->
+  <div class="col-12 form-check">
+    <input type="checkbox" class="form-check-input me-1" name="ais_feed_mastchain--is_enabled"
+           id="ais_feed_mastchain--is_enabled" {{ nonadsb_enabled("ais_feed_mastchain", m) }} />
+    <label class="mx-1 w-auto" for="ais_feed_mastchain--is_enabled">
+      <a href="https://app.mastchain.io/">MastChain</a> is a commercial AIS aggregator.
+      <div class="form-group" id="MASTCHAIN_FIELDS">
+        <label for="ais_mastchain_station_id">
+          <a href="https://app.mastchain.io/">Create a station</a> at MastChain and select "Set up a DIY station".
+          Use your account email address as the Station ID and the station token from Station Settings as the Feeder Key.
+        </label>
+        <input type="text" id="ais_mastchain_station_id" name="ais_mastchain_station_id" class="form-control w-75"
+               placeholder="MastChain Station ID (email address)" value="{{ list_value_by_tags('ais_mastchain_station_id',m) }}" />
+        <input type="text" id="ais_mastchain_feeder_key" name="ais_mastchain_feeder_key" class="form-control w-75"
+               placeholder="MastChain Feeder Key (station token)" value="{{ list_value_by_tags('ais_mastchain_feeder_key',m) }}" />
+      </div>
+    </label>
+  </div>
   <!--     MarineTraffic    -->
   <div class="col-12 form-check">
     <input type="checkbox" class="form-check-input me-1" name="ais_feed_marinetraffic--is_enabled"
@@ -888,6 +906,16 @@
   }
   $(document.getElementById("ais_feed_ulsterradar--is_enabled")).on("click", ulsterradar_ais_update);
   ulsterradar_ais_update();
+  // MastChain: station ID (email) and feeder key are both required when enabled
+  function mastchain_update() {
+    let enabled = $(document.getElementById("ais_feed_mastchain--is_enabled")).prop("checked");
+    $(document.getElementById("MASTCHAIN_FIELDS")).toggle(enabled);
+    for (const input_field of ["ais_mastchain_station_id", "ais_mastchain_feeder_key"]) {
+      $(document.getElementById(input_field)).prop("required", enabled).prop("disabled", !enabled);
+    }
+  }
+  $(document.getElementById("ais_feed_mastchain--is_enabled")).on("click", mastchain_update);
+  mastchain_update();
 
   $(document).ready(function () {
     $(".with-checkbox").each(function () {

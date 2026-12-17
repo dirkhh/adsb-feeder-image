@@ -3345,6 +3345,9 @@ class AdsbIm:
                 self._d.env_by_tags("ais_aprsfi_feeder_key").list_set(0, "")
             if not self._d.env_by_tags("ais_feed_boatbeacon").list_get(0):
                 self._d.env_by_tags("ais_boatbeacon_udp_port").list_set(0, "")
+            if not self._d.env_by_tags("ais_feed_mastchain").list_get(0):
+                self._d.env_by_tags("ais_mastchain_station_id").list_set(0, "")
+                self._d.env_by_tags("ais_mastchain_feeder_key").list_set(0, "")
             if not self._d.env_by_tags("ais_feed_myshiptracking").list_get(0):
                 self._d.env_by_tags("ais_myshiptracking_udp_port").list_set(0, "")
             if not self._d.env_by_tags("ais_feed_vesselfinder").list_get(0):
