@@ -521,7 +521,9 @@
            id="ais_feed_gangway--is_enabled" {{ nonadsb_enabled("ais_feed_gangway", m) }} />
     <label class="mx-1 w-auto" for="ais_feed_gangway--is_enabled">
       <a href="https://gangwayais.com/">Gangway AIS</a> is a free AIS aggregator.
-      <a href="https://gangwayais.com/ais/feed/">Register your station</a> to get a feeder key.
+      <a href="https://gangwayais.com/ais/feed/">Register your station</a> to get a feeder key. By default you are
+      only shown a UDP Port, but once you expand <code>docker-shipfeeder</code> in the setup steps you will see
+      the Gangway Feeder Key.
       <div class="form-group" id="GANGWAY_FIELDS">
         <label for="ais_gangway_feeder_key">Gangway AIS Feeder Key</label>
         <input type="text" id="ais_gangway_feeder_key" name="ais_gangway_feeder_key" class="form-control w-75"
@@ -600,9 +602,12 @@
            id="ais_feed_pelyr--is_enabled" {{ nonadsb_enabled("ais_feed_pelyr", m) }} />
     <label class="mx-1 w-auto" for="ais_feed_pelyr--is_enabled">
       <a href="https://pelyr.com/">Pelyr</a> is a free AIS aggregator.
-      <a href="https://dashboard.pelyr.com/">Register your station</a> to get a Station ID and Feeder Key.
       <div class="form-group" id="PELYR_FIELDS">
-        <label for="ais_pelyr_station_id">Both the Station ID and Feeder Key are required.</label>
+        <label for="ais_pelyr_station_id"><a href="https://dashboard.pelyr.com/">Register your station</a> to get a Station ID and Feeder Key.
+               Both the Station ID and Feeder Key are required. The process to add a new station is rather convoluted and the resulting fields
+               are unreasonably hard to copy -- you'll get a command that includes the keyword <code>USERPWD</code> and after this two complex strings,
+               separated by a colon, something like
+              <br><code>00000000-0000-0000-0000-000000000000:longalphanumericstring</code> -- the first part is the station ID, the second part the feeder key</label>
         <input type="text" id="ais_pelyr_station_id" name="ais_pelyr_station_id" class="form-control w-75"
                placeholder="Pelyr Station ID" value="{{ list_value_by_tags('ais_pelyr_station_id',m) }}" />
         <input type="text" id="ais_pelyr_feeder_key" name="ais_pelyr_feeder_key" class="form-control w-75"
@@ -790,7 +795,9 @@
       <a href="https://arksignal.net/">ArkSignal</a> is a commercial AIS aggregator.
       <div class="form-group" id="ARKSIGNAL_FIELDS">
         <label for="ais_arksignal_feeder_key">Get a feeder key by
-          <a href="https://arksignal.net/my/ais">signing up at ArkSignal</a> and enter it here.
+          <a href="https://arksignal.net/my/ais">signing up at ArkSignal</a> and enter it here. Once you create the station you can
+          expand the station card and will see an upload address of the form
+          <br><code>https://arksignal.net/ais/push/feederkey</code> -- copy the complex string after the last '/' into this input field.
         </label>
         <input type="text" id="ais_arksignal_feeder_key" name="ais_arksignal_feeder_key" class="form-control w-75"
                placeholder="ArkSignal Feeder Key" value="{{ list_value_by_tags('ais_arksignal_feeder_key',m) }}" />
@@ -806,7 +813,8 @@
       <div class="form-group" id="AISVESSELTRACKER_FIELDS">
         <label for="ais_aisvesseltracker_udp_port">Get a dedicated UDP port by
           <a href="https://aisvesseltracker.com/account?section=stations">adding a station</a> and enter the
-          UDP port here.
+          UDP port here. After you create your station you will be shown a line similar to
+          <br><code>AIS-catcher -d 0 -u ais.aisvesseltracker.com xxxxx</code> -- that number at the end is the UDP port to enter.
         </label>
         <input type="text" id="ais_aisvesseltracker_udp_port" name="ais_aisvesseltracker_udp_port"
                class="form-control w-75" pattern="^\d{3,5}$"
@@ -823,6 +831,8 @@
       <div class="form-group" id="TELLTALE_FIELDS">
         <label for="ais_telltale_udp_port">Get a dedicated UDP port by
           <a href="https://telltaleapp.ca/stations/ais">adding a station</a> and enter the UDP port here.
+          After you create your station, Telltale will show you an AIS-catcher line like
+          <br><code>AIS-catcher -u ais.telltaleapp.ca xxxxx</code> - that number at the end is the UDP port to enter.
         </label>
         <input type="text" id="ais_telltale_udp_port" name="ais_telltale_udp_port" class="form-control w-75"
                pattern="^\d{3,5}$"
