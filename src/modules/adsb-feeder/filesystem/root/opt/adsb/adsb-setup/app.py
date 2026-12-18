@@ -3518,7 +3518,7 @@ class AdsbIm:
                 rv_station_id = str(self._d.env_by_tags("closest_airport").list_get(0)) + "00"
             if not self._d.env_by_tags("ais_radarvirtuel_feeder_key").list_get(0):
                 new_uuid = str(uuid4())
-                self._d.env_by_tags("ais_radarvirtuel_feeder_key").list_set(0, "ad5b6d69" + new_uuid[8:])
+                self._d.env_by_tags("ais_radarvirtuel_feeder_key").list_set(0, "ad5b696d" + new_uuid[8:])
         else:
             rv_station_id = ""
         self._d.env_by_tags("ais_radarvirtuel_station_id").list_set(0, rv_station_id)
