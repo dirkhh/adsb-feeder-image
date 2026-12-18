@@ -25,17 +25,19 @@
   <button type="submit" class="btn btn-primary btn-rounded  btn-block btn-lg p-4 mb-3" name="aggregators"
           value={{go}}>Apply</button>
 
-  <div class="col-12 alert alert-info mb-3">
-    <strong>Support the community!</strong> If you're not already, consider feeding at least one (or all?) non-commercial
-    aggregator(s). Unlike commercial aggregators, they don't require accounts and some of them keep their data freely open for everyone.
-  </div>
-
   <!-- ADS-B related aggregators -->
   {% if is_enabled('base_config') and env_value_by_tag('aggregator_choice') in ['micro', 'nano'] %}
   <h3 class="note-primary">ADS-B</h3>
   <div class="mt-2 mb-3 text-warning">ADS-B is enabled, however, for micro and nano feeders, the data sharing settings are handled on your stage 2 system.</div>
   {% endif %}
   {% if is_enabled('base_config') and not env_value_by_tag('aggregator_choice') in ['micro', 'nano', 'nonadsb'] %}
+  <div class="col-12 alert alert-info mb-3">
+    <strong>Support the community!</strong> If you're not already, consider feeding at least one (or all?) non-commercial
+    aggregator(s). Unlike commercial aggregators, they don't require accounts and some of them keep their data freely open
+    for everyone. Especially recommended is feeding adsb.lol (see below) as their data is the main source of the route data
+    shown on the ADS-B map.
+  </div>
+
   <h3 class="note-primary">ADS-B</h3>
   <div class="col-12 form-check">
     <input class="form-check-input me-1" type="checkbox" name="mlat_enable--is_enabled" id="mlat_enable--is_enabled"
