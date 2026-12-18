@@ -94,17 +94,29 @@ fi
 # Restore RadarVirtuel station data files from config.json if the volume data is missing
 # (covers the case where a user restores a config backup to a new system)
 if [ -f /opt/adsb/config/config.json ] && command -v jq &>/dev/null; then
-    if [ ! -f /opt/adsb/config/rv_data/station_uid.txt ]; then
-        _rv_uid=$(jq -r '(.FEEDER_RV_STATION_UID // [""])[0]' /opt/adsb/config/config.json)
-        _rv_id=$(jq  -r '(.FEEDER_RV_STATION_ID  // [""])[0]' /opt/adsb/config/config.json)
-        if [ -n "$_rv_uid" ] || [ -n "$_rv_id" ]; then
-            mkdir -p /opt/adsb/config/rv_data
-            [ -n "$_rv_uid" ] && printf '%s' "$_rv_uid" > /opt/adsb/config/rv_data/station_uid.txt
-            [ -n "$_rv_id"  ] && printf '%s' "$_rv_id"  > /opt/adsb/config/rv_data/station_id.txt
-            echo "$(date -u +"%FT%T.%3NZ") adsb-setup: restored RadarVirtuel station data from config.json"
+    _restore_rv_data() {
+        local idx="$1" data_dir="$2"
+        [ -f "$data_dir/station_uid.txt" ] && return  # already present
+        local uid id
+        uid=$(jq -r --argjson idx "$idx" '(.FEEDER_RV_STATION_UID // [])[$idx] // ""' /opt/adsb/config/config.json)
+        id=$(jq  -r --argjson idx "$idx" '(.FEEDER_RV_STATION_ID  // [])[$idx] // ""' /opt/adsb/config/config.json)
+        if [ -n "$uid" ] || [ -n "$id" ]; then
+            mkdir -p "$data_dir"
+            [ -n "$uid" ] && printf '%s' "$uid" > "$data_dir/station_uid.txt"
+            [ -n "$id"  ] && printf '%s' "$id"  > "$data_dir/station_id.txt"
+            echo "$(date -u +"%FT%T.%3NZ") adsb-setup: restored RadarVirtuel station data (index $idx) from config.json"
         fi
-        unset _rv_uid _rv_id
-    fi
+    }
+
+    _restore_rv_data 0 /opt/adsb/config/rv_data
+
+    # Restore stage2 entries (indices 1, 2, ...) if any are stored in config.json
+    _rv_len=$(jq '(.FEEDER_RV_STATION_UID // []) | length' /opt/adsb/config/config.json)
+    for (( _rv_idx=1; _rv_idx<_rv_len; _rv_idx++ )); do
+        _restore_rv_data "$_rv_idx" "/opt/adsb/config/rv_data_$_rv_idx"
+    done
+    unset -f _restore_rv_data
+    unset _rv_len _rv_idx
 fi
 
 # remember that we handled the housekeeping for this version

@@ -465,6 +465,7 @@ cat <<< "$(jq '._ADSBIM_SEEN_CHANGELOG=false' < /opt/adsb/config/config.json)" >
 # new persistent volume mount (which would otherwise start empty and re-register)
 preserve_rv_data() {
     local container="$1" data_dir="$2"
+    echo "$(date -u +"%FT%T.%3NZ") preserve_rv_data called for $container with data dir $data_dir"
     [ -d "$data_dir" ] && return  # already migrated or freshly created
     docker inspect "$container" &>/dev/null || return  # container doesn't exist
 
@@ -477,26 +478,34 @@ preserve_rv_data() {
         [ -n "$uid" ] && printf '%s' "$uid" > "$data_dir/station_uid.txt"
         [ -n "$id"  ] && printf '%s' "$id"  > "$data_dir/station_id.txt"
         echo "$(date -u +"%FT%T.%3NZ") preserved RadarVirtuel data ($container): uid=$uid id=$id"
+
+        # Persist to config.json for backup/restore portability.
+        # Derive the array index from the data_dir name:
+        #   rv_data   → index 0 (main feeder)
+        #   rv_data_N → index N (stage2 feeder N)
+        local base idx
+        base=$(basename "$data_dir")
+        if [[ "$base" == "rv_data" ]]; then
+            idx=0
+        else
+            idx="${base#rv_data_}"
+        fi
+        local tmp
+        tmp=$(mktemp)
+        if jq --argjson idx "$idx" --arg uid "$uid" --arg id "$id" \
+                '.FEEDER_RV_STATION_UID[$idx] = $uid | .FEEDER_RV_STATION_ID[$idx] = $id' \
+                /opt/adsb/config/config.json > "$tmp"; then
+            mv "$tmp" /opt/adsb/config/config.json
+            echo "$(date -u +"%FT%T.%3NZ") saved RadarVirtuel station data (index $idx) to config.json"
+        else
+            rm -f "$tmp"
+        fi
+    else
+        echo "$(date -u +"%FT%T.%3NZ") only got (from $container): uid=$uid id=$id"
     fi
 }
 
 preserve_rv_data radarvirtuel /opt/adsb/config/rv_data
-
-# Also persist the main feeder station data to config.json for backup/restore portability
-if [ -f /opt/adsb/config/rv_data/station_uid.txt ]; then
-    _rv_uid=$(< /opt/adsb/config/rv_data/station_uid.txt)
-    _rv_id=$(cat /opt/adsb/config/rv_data/station_id.txt 2>/dev/null || true)
-    _tmp=$(mktemp)
-    if jq --arg uid "$_rv_uid" --arg id "$_rv_id" \
-            '.FEEDER_RV_STATION_UID = [$uid] | .FEEDER_RV_STATION_ID = [$id]' \
-            /opt/adsb/config/config.json > "$_tmp"; then
-        mv "$_tmp" /opt/adsb/config/config.json
-        echo "$(date -u +"%FT%T.%3NZ") saved RadarVirtuel station data to config.json"
-    else
-        rm -f "$_tmp"
-    fi
-fi
-unset _rv_uid _rv_id _tmp
 
 # stage2 containers are named radarvirtuel_1, radarvirtuel_2, ...
 for _rv_container in $(docker ps --format '{{.Names}}' 2>/dev/null | grep -E '^radarvirtuel_[0-9]+$'); do
