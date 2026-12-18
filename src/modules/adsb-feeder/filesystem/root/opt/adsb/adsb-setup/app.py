@@ -3463,6 +3463,9 @@ class AdsbIm:
             feed_acars_tcp += "feed.avioadsb.org:31005;"
             feed_vdl2_tcp += "feed.avioadsb.org:31006;"
             feed_hfdl_tcp += "feed.avioadsb.org:31007;"
+        if self._d.list_is_enabled("feed_acars_squawk", 0):
+            feed_acars_udp += "feed.getsquawk.app:5550;"
+            feed_vdl2_udp += "feed.getsquawk.app:5552;"
 
         acars_extra_feeds = self._d.env_by_tags("acars_extra_feeds").value.split()
         for feed in acars_extra_feeds:

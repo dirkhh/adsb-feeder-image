@@ -1043,6 +1043,7 @@ class Data:
         Env("FEED_ACARS_ADSBLOL", default=[False], tags=["feed_acars_adsblol", "is_enabled"]),
         Env("FEED_ACARS_FLIGHTDECK", default=[False], tags=["feed_acars_flightdeck", "is_enabled"]),
         Env("FEED_ACARS_AVIOADSB", default=[False], tags=["feed_acars_avioadsb", "is_enabled"]),
+        Env("FEED_ACARS_SQUAWK", default=[False], tags=["feed_acars_squawk", "is_enabled"]),
         # note that the ACARS and VDL Mode 2 strings start with a semicolon but HFDL does not -- see acars_router.yml
         Env("FEED_STRING_ACARS_UDP", default="", tags=["feed_string_acars_udp"]),
         Env("FEED_STRING_ACARS_TCP", default="", tags=["feed_string_acars_tcp"]),

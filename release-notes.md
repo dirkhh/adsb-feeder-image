@@ -7,6 +7,7 @@ Changes since v3.0.16
 - aggregators: add Koluje
 - aggregators: fix AirNav Radar status
 - aggregators: AvioADSB now takes MLAT data
+- ACARS: add Squawk as ACARS / VDL2 aggregator
 - ACARS: add AvioADSB as ACARS / VDL2 / HFDL aggregator
 - AIS: add Gangway AIS
 - AIS: add Pelyr

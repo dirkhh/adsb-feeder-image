@@ -79,6 +79,7 @@ For ACARS / VDL2 / HFDL the image currently supports
 - [adsb.lol](https://www.adsb.lol/docs/open-data/aircraft-data-links/)
 - [AVDelphi](https://avdelphi.com/)
 - [AvioADSB](https://avioadsb.org/acars)
+- [Squawk](https://getsquawk.app/)
 
 For AIS, the image currently supports these community aggregators
 - [ADSB-Network (RadarVirtuel)](https://ais.adsbnetwork.com/)
