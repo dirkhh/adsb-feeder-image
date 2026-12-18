@@ -22,7 +22,7 @@
   </div>
 <form class="row gy-2 gx-3 mx-1 mx-lg-3 mx-xl-5 align-items-center" method="post"
       onsubmit="show_spinner(); return true;">
-  <button type="submit" class="btn btn-primary btn-rounded  btn-block btn-lg p-4 mb-3" name="aggregators"
+  <button type="submit" class="btn btn-primary btn-rounded btn-block btn-lg p-4 mb-3" name="aggregators"
           value={{go}}>Apply</button>
 
   <div class="col-12 alert alert-info mb-3">
@@ -56,21 +56,21 @@
 
   <div class="col-12 h5 mt-3">Quick-select of <span class="text-primary">account-less</span> ADS-B aggregators you want to feed:</div>
   <div class="col-12 col-md-6 col-lg-3 my-2">
-    <button type="button" class="btn btn-large btn-primary w-100 with-checkbox" data-mdb-ripple-init><input
+    <button type="button" class="btn btn-primary w-100 with-checkbox" data-mdb-ripple-init><input
               type="radio" class="me-2" name="aggregator_choice"  id="all" value="all" required {% if env_value_by_tag("aggregator_choice")=="all" %} checked {% endif %}
               onclick="$('.account-less').prop('checked', true); $('.uuid-fields').toggle(true);"> All</button>
   </div>
   <div class="col-12 col-md-6 col-lg-3 my-2">
-    <button type="button" class="btn btn-large btn-primary w-100 with-checkbox" data-mdb-ripple-init><input type="radio"
+    <button type="button" class="btn btn-primary w-100 with-checkbox" data-mdb-ripple-init><input type="radio"
               class="me-2" name="aggregator_choice" id="privacy" value="privacy" required {% if env_value_by_tag("aggregator_choice")=="privacy" %} checked {% endif %}
               onclick="$('.account-less').each(function(){ var c=$(this).hasClass('privacy'); $(this).prop('checked',c); $(this).closest('.form-check').find('.uuid-fields').toggle(c); });"> Privacy</button>
   </div>
   <div class="col-12 col-md-6 col-lg-3 my-2">
-    <button type="button" class="btn btn-large btn-primary w-100 with-checkbox" data-mdb-ripple-init><input type="radio"
+    <button type="button" class="btn btn-primary w-100 with-checkbox" data-mdb-ripple-init><input type="radio"
               class="me-2" name="aggregator_choice" id="individual" value="individual" required {% if env_value_by_tag("aggregator_choice")=="individual" %} checked {% endif %}> Individual</button>
   </div>
   <div class="col-12 col-md-6 col-lg-3 my-2">
-    <button type="button" class="btn btn-large btn-primary w-100 with-checkbox" data-mdb-ripple-init><input type="radio"
+    <button type="button" class="btn btn-primary w-100 with-checkbox" data-mdb-ripple-init><input type="radio"
               class="me-2" name="aggregator_choice" id="none" value="individual" required
               onclick="$('.account-less').prop('checked', false); $('.uuid-fields').toggle(false);"> None</button>
   </div>
@@ -98,8 +98,8 @@
         <span title="This site is missing a clear data/privacy policy" style="font-size: 0.8em;">⚠️</span>
         {% endif %}
       </label>
-      <div class="form-group col-12 col-md-8 uuid-fields" id="{{ conf.identifier.upper() }}_ULTRAFEEDER_FIELDS">
-        <label class="pr-2" for="{{ conf.identifier }}--ultrafeeder--uuid">UUID</label>
+      <div class="col-12 col-md-8 uuid-fields" id="{{ conf.identifier.upper() }}_ULTRAFEEDER_FIELDS">
+        <label for="{{ conf.identifier }}--ultrafeeder--uuid">UUID</label>
         <input type="text" id="{{ conf.identifier }}--ultrafeeder--uuid" name="{{ conf.identifier }}--ultrafeeder--uuid"
                class="form-control text-end" style="width: 22em; display: inline-block;"
                {{ uf_enabled(conf.identifier, m) | replace("checked", "required") }}
@@ -123,7 +123,7 @@
            {{ others_enabled("flightradar", m) }} />
     <label class="mx-1 w-auto" for="flightradar--is_enabled">
       <a href="https://www.flightradar24.com/">flightradar24</a> <a href="https://www.flightradar24.com/privacy-policy" title="Privacy Policy" style="font-size: 0.8em;">🛡️</a>
-      <div class="form-group" id="FR_FIELDS">
+      <div id="FR_FIELDS">
         <label for="flightradar--key">
           {% if not list_is_enabled('uat978',m) %}
           Enter your FR24 sharing key (or enter your email address and click the button to request a sharing key)
@@ -152,7 +152,7 @@
            {{ others_enabled("flightaware", m) }} />
     <label class="mx-1 w-auto" for="flightaware--is_enabled">
       <a href="https://www.flightaware.com/">FlightAware</a> <a href="https://www.flightaware.com/about/privacy/" title="Privacy Policy" style="font-size: 0.8em;">🛡️</a>
-      <div class="form-group" id="FA_FIELDS">
+      <div id="FA_FIELDS">
         <label for="flightaware--key">
           You need a FlightAware / Piaware feeder ID. If you already have one, please enter it below. Otherwise, leave
           the field empty and click on the button and we will try to get one for you. Once this process completes and
@@ -178,7 +178,7 @@
     <label class="mx-1 w-auto" for="radarbox--is_enabled">
       <a href="https://www.airnavradar.com/" data-mdb-toggle="tooltip"
          title="This site is missing a clear data/privacy policy">AirNav Radar</a> <a href="https://www.airnavradar.com/privacy-policy" title="Terms of Use" style="font-size: 0.8em;">🛡️</a>
-      <div class="form-group" id="RB_FIELDS">
+      <div id="RB_FIELDS">
         <label for="radarbox--key">
           You need a AirNav Radar (formerly RadarBox) sharing key. If you already have one, please enter it below. Otherwise,
           leave the field empty and click on the button and we will try to get one for you. Please log into the
@@ -197,7 +197,7 @@
            {{ others_enabled("planefinder", m) }} />
     <label class="mx-1 w-auto" for="planefinder--is_enabled">
       <a href="https://planefinder.net/">PlaneFinder</a> <a href="https://planefinder.net/legal/privacy-information-notice" title="Privacy Policy" style="font-size: 0.8em;">🛡️</a>
-      <div class="form-group" id="PF_FIELDS">
+      <div id="PF_FIELDS">
         <label for="planefinder--key">
           You need a PlaneFinder sharecode. If you already have one, please enter it below. Otherwise, request a
           sharecode from their <a href="https://planefinder.net/sharing/create-sharecode">sharing portal</a>. Make sure
@@ -215,7 +215,7 @@
            {{ others_enabled("adsbhub", m) }} />
     <label class="mx-1 w-auto" for="adsbhub--is_enabled">
       <a href="https://www.adsbhub.org/">ADSBHub</a> <a href="https://www.adsbhub.org/privacy-policy.php" title="Privacy Policy" style="font-size: 0.8em;">🛡️</a>
-      <div class="form-group" id="AH_FIELDS">
+      <div id="AH_FIELDS">
         <label for="adsbhub--key">
           To sign up for an ADSBHub station key go to
           <a href="https://www.adsbhub.org/howtofeed.php">ADSBHub how to feed</a>, setting your station up as feeder
@@ -234,7 +234,7 @@
     <label class="mx-1 w-auto" for="opensky--is_enabled">
       <a href="https://opensky-network.org/">OpenSky Network</a> <a href="https://opensky-network.org/about/privacy-policy" title="Privacy Policy" style="font-size: 0.8em;">🛡️</a>
       <!-- this one needs automation set up with a docker container again -- and it needs two fields -->
-      <div class="form-group" id="OS_FIELDS">
+      <div id="OS_FIELDS">
         <label for="opensky--key">
           You need an OpenSky username and serial number. If you already have these, please enter them below.
           Otherwise, please go to the <a href="https://opensky-network.org/">OpenSky website</a>
@@ -255,7 +255,7 @@
            {{ others_enabled("planewatch", m) }} />
     <label class="mx-1 w-auto" for="planewatch--is_enabled">
       <a href="https://plane.watch">Plane.watch</a> <span title="This site is missing a clear data/privacy policy" style="font-size: 0.8em;">⚠️</span>
-      <div class="form-group" id="PW_FIELDS">
+      <div id="PW_FIELDS">
         <label for="planewatch--key">
           To sign up for an API key go to <a href="https://atc.plane.watch/">atc.plane.watch</a>, sign up for an
           account, log in and click on <b>Feeders, + New Feeder</b>. Fill out the details and save the data. This will
@@ -272,7 +272,7 @@
            {{ others_enabled("1090uk", m) }} />
     <label class="mx-1 w-auto" for="1090uk--is_enabled">
       <a href="https://1090mhz.uk/">1090MHz UK</a> <a href="https://1090mhz.uk/legal.html#privacy" title="Privacy Policy" style="font-size: 0.8em;">🛡️</a>
-      <div class="form-group" id="TNUK_FIELDS">
+      <div id="TNUK_FIELDS">
         <label for="1090uk--key">
           1090MHz UK is only interested in the UK and surrounding countries out to 1000nm including Ireland, Jersey,
           Guernsey, France, Belgium, Netherlands, North Germany, Denmark, Norway, Faroe Islands. If you are in one of
@@ -290,7 +290,7 @@
            {{ others_enabled("sdrmap", m) }} />
     <label class="mx-1 w-auto" for="sdrmap--is_enabled">
       <a href="https://sdrmap.org/">sdrmap</a> <span title="This site is missing a clear data/privacy policy" style="font-size: 0.8em;">⚠️</span>
-      <div class="form-group" id="SM_FIELDS">
+      <div id="SM_FIELDS">
         <label for="sdrmap--user">
           You need an sdrmap username and password. If you already have these, please enter them below.
           Otherwise, please send them an email at <tt>feed@sdrmap.org</tt> and request
@@ -401,7 +401,7 @@
     <label class="mx-1 w-auto" for="ais_feed_aiscatcher--is_enabled">
       <a href="https://aiscatcher.org/">AIS Catcher</a> is a community of AIS enthusiasts dedicated to maritime tracking.
 
-      <div class="form-group" id="AISCATCHER_FIELDS">
+      <div id="AISCATCHER_FIELDS">
         <label for="aiscatcher_feeder_key">Get a Sharing Key by <a href="https://aiscatcher.org/addstation">registering your station.</a>
         </label>
         <input type="text" id="aiscatcher_feeder_key" name="aiscatcher_feeder_key" class="form-control w-75"
@@ -418,7 +418,7 @@
       company. Without a port, your station feeds its open port: no account and no data access. The ships it hears
       and its estimated location appear on the public map, and the sending IP address is kept for 30 days
       (<a href="https://aiscommons.org/privacy#open-port">privacy notice</a>).
-      <div class="form-group" id="AISCOMMONS_FIELDS">
+      <div id="AISCOMMONS_FIELDS">
         <label for="aiscommons_udp_port">Optional:
           <a href="https://aiscommons.org/register">register your station</a>
           to get access to the network's data, and enter the UDP port you receive here.
@@ -435,7 +435,7 @@
            id="ais_feed_aisfriends--is_enabled" {{ nonadsb_enabled("ais_feed_aisfriends", m) }} />
     <label class="mx-1 w-auto" for="ais_feed_aisfriends--is_enabled">
       <a href="https://aisfriends.com/">AIS Friends</a> is volunteer AIS network aggregating data.
-      <div class="form-group" id="AISFRIENDS_FIELDS">
+      <div id="AISFRIENDS_FIELDS">
         <label for="aisfriends_udp_port">Get a dedicated UDP port assigned by
           <a href="https://www.aisfriends.com/register">registering your station</a> and enter
           the UDP port you receive here.
@@ -452,7 +452,7 @@
            id="ais_feed_aishub--is_enabled" {{ nonadsb_enabled("ais_feed_aishub", m) }} />
     <label class="mx-1 w-auto" for="ais_feed_aishub--is_enabled">
       <a href="https://www.aishub.net/">AISHub</a> is a free AIS data sharing community.
-      <div class="form-group" id="AISHUB_FIELDS">
+      <div id="AISHUB_FIELDS">
         <label for="aishub_udp_port">Get a dedicated UDP port assigned by
           <a href="https://www.aishub.net/join-us">registering your station</a>
           and enter the UDP port you receive here.
@@ -478,7 +478,7 @@
     <label class="mx-1 w-auto" for="ais_feed_ulsterradar--is_enabled">
       <a href="https://ulsterradar.com/">UlsterRadar</a> is an independent flight and ship tracking network (it also
       takes ADS-B, see above).
-      <div class="form-group" id="ULSTERRADAR_AIS_FIELDS">
+      <div id="ULSTERRADAR_AIS_FIELDS">
         <label for="ais_ulsterradar_station_id">Get a Station ID and Feeder Key by
           <a href="https://ulsterradar.com/add-ais">registering your AIS station</a> (free, no account needed).
         </label>
@@ -505,7 +505,7 @@
            id="ais_feed_sdrmap--is_enabled" {{ nonadsb_enabled("ais_feed_sdrmap", m) }} />
     <label class="mx-1 w-auto" for="ais_feed_sdrmap--is_enabled">
       <a href="https://sdrmap.org/">sdrmap</a> is a German community aggregator for AIS (and ADS-B) data.
-      <div class="form-group" id="SDRMAP_FIELDS">
+      <div id="SDRMAP_FIELDS">
         <label for="sdrmap--user">
           You need an sdrmap username and password. Please send an email to <a href="mailto:feed@sdrmap.org">feed@sdrmap.org</a> and request an account. To make things easier, include your broad location (city/state/country) in the email.
           In case you are feeding both ADS-B and AIS, you will use the same credentials.
@@ -525,7 +525,7 @@
             id="ais_feed_marinetraffic--is_enabled" {{ nonadsb_enabled("ais_feed_marinetraffic", m) }} />
     <label class="mx-1 w-auto" for="ais_feed_marinetraffic--is_enabled">
       <a href="https://www.marinetraffic.com/">MarineTraffic</a> is a British commercial aggregator for AIS data.
-      <div class="form-group" id="MARINETRAFFIC_FIELDS">
+      <div id="MARINETRAFFIC_FIELDS">
         <label for="ais_marinetraffic_udp_port">Get a dedicated UDP port assigned by
           by <a href="https://www.marinetraffic.com/en/join-us/cover-your-area">registering your station</a> and enter
           the UDP port you receive here.
@@ -542,7 +542,7 @@
             id="ais_feed_myshiptracking--is_enabled" {{ nonadsb_enabled("ais_feed_myshiptracking", m) }} />
     <label class="mx-1 w-auto" for="ais_feed_myshiptracking--is_enabled">
       <a href="https://www.myshiptracking.com/">MyShipTracking</a> is a Greek commercial aggregator for AIS data.
-      <div class="form-group" id="MYSHIPTRACKING_FIELDS">
+      <div id="MYSHIPTRACKING_FIELDS">
         <label for="ais_myshiptracking_udp_port">Get a dedicated UDP port assigned by
           by <a href="https://www.myshiptracking.com/help-center/contributors/add-your-station">registering your
             station</a> and enter
@@ -560,7 +560,7 @@
             id="ais_feed_boatbeacon--is_enabled" {{ nonadsb_enabled("ais_feed_boatbeacon", m) }} />
     <label class="mx-1 w-auto" for="ais_feed_boatbeacon--is_enabled">
       <a href="https://pocketmariner.com/">pocketmariner / BoatBeacon</a> is a British commercial AIS data sharing company.
-      <div class="form-group" id="BOATBEACON_FIELDS">
+      <div id="BOATBEACON_FIELDS">
         <label for="ais_boatbeacon_udp_port">Get a dedicated UDP port assigned by sending an email to
           <a href="mailto:support@pocketmariner.com">support@pocketmariner.com</a> registering your station
           and enter the UDP port you receive here. If you receive an IP and a port, use this format: IP:Port
@@ -585,7 +585,7 @@
            id="ais_feed_shippingexplorer--is_enabled" {{ nonadsb_enabled("ais_feed_shippingexplorer", m) }} />
     <label class="mx-1 w-auto" for="ais_feed_shippingexplorer--is_enabled">
       <a href="https://www.shippingexplorer.net/">ShippingExplorer</a> is a Spanish commercial aggregator for AIS data.
-      <div class="form-group" id="SHIPPINGEXPLORER_FIELDS">
+      <div id="SHIPPINGEXPLORER_FIELDS">
         <label for="ais_shippingexplorer_udp_port">Get a dedicated UDP port assigned by
           by <a href="https://www.shippingexplorer.net/en/contact">registering your station</a> and enter
           the UDP port you receive here.
@@ -605,7 +605,7 @@
     </label>
     <!-- the fields are outside the label on purpose: the radio buttons and their own labels
          would otherwise toggle the checkbox above -->
-    <div class="form-group ms-1" id="SHIPXPLORER_FIELDS">
+    <div class="ms-1" id="SHIPXPLORER_FIELDS">
       <div class="mb-1">
         <a href="https://www.shipxplorer.com/addcoverage">Register your station</a> with ShipXplorer, then pick
         one of the two ways to feed. They are mutually exclusive &ndash; configuring both results in duplicate
@@ -648,7 +648,7 @@
            id="ais_feed_vesselfinder--is_enabled" {{ nonadsb_enabled("ais_feed_vesselfinder", m) }} />
     <label class="mx-1 w-auto" for="ais_feed_vesselfinder--is_enabled">
       <a href="https://stations.vesselfinder.com/">VesselFinder</a> is a Bulgarian commercial aggregator for AIS data.
-      <div class="form-group" id="VESSELFINDER_FIELDS">
+      <div id="VESSELFINDER_FIELDS">
         <label for="ais_vesselfinder_udp_port">Get a dedicated UDP port assigned by
           by <a href="https://stations.vesselfinder.com/become-partner">registering your station</a> and enter
           the UDP port you receive here.
@@ -665,7 +665,7 @@
   {% endif %}
   <!-- end of the AIS section -->
 
-  <button type="submit" class="btn btn-primary btn-rounded  btn-block btn-lg p-4 mb-3 my-5" name="aggregators"
+  <button type="submit" class="btn btn-primary btn-rounded btn-block btn-lg p-4 mb-3 my-5" name="aggregators"
           value={{go}}>Apply</button>
 
   <div class="container-fluid mt-2 mb-4 small text-muted" id="emoji_key">
@@ -673,7 +673,7 @@
       <span class="ms-3">⚠️ = site does not provide a clear privacy / data policy</span>
   </div>
 
-  <div class="col-12 form-group">
+  <div class="col-12">
     <label for="mlat_name_override">
       Override station name for MLAT:
     </label>

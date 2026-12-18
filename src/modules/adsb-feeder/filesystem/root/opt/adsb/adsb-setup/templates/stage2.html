@@ -9,7 +9,7 @@
 </div>
 <div class="row">
   <form method="post">
-    <div class="form-group row align-items-center mb-1">
+    <div class="row align-items-center mb-1">
       <span class="col-md">
         <label for="site_name">Station Name</label>
       </span>
@@ -19,7 +19,7 @@
                value="{{ list_value_by_tag('site_name', 0) }}" />
       </span>
     </div>
-    <div class="form-group row align-items-center mb-1">
+    <div class="row align-items-center mb-1">
       <span class="col-md">
         <label for="lat">Latitude (-90 .. +90 -- please use 5 decimals, e.g. 45.12345)</label>
       </span>
@@ -29,7 +29,7 @@
                title="Number between -90 and 90" value="{{ list_value_by_tag('lat', 0) }}" />
       </span>
     </div>
-    <div class="form-group row align-items-center mb-1">
+    <div class="row align-items-center mb-1">
       <span class="col-md">
         <label for="lon">Longitude (-180 .. +180 -- please use 5 decimals , e.g. -122.12345)</label>
       </span>
@@ -39,7 +39,7 @@
                value="{{ list_value_by_tag('lon', 0) }}" />
       </span>
     </div>
-    <div class="form-group row align-items-center mb-1">
+    <div class="row align-items-center mb-1">
       <span class="col-md">
         <label for="tz">Timezone</label>
         <button class="btn btn-secondary"
@@ -52,7 +52,7 @@
                class="form-control mt-2" value="{{ list_value_by_tag('tz', 0) }}" />
       </span>
     </div>
-    <div class="form-group">
+    <div>
       <button type="submit" name="set_stage2_data" value="go" class="btn btn-primary">Update</button>
     </div>
   </form>
@@ -179,7 +179,7 @@
     <div class="small">Note that all site names need to be unique. The code will ensure this by adding '_' to duplicate
       names.</div>
     <form method="post" action="{{ url_for('update') }}" onsubmit="show_spinner(); return true;">
-      <div class="form-group row align-items-center mb-1">
+      <div class="row align-items-center mb-1">
         <div class="col-12 col-sm-5 col-md-4 col-lg-3">
           <label for="add_micro_feeder_ip">micro feeder IP address</label>
         </div>
@@ -192,7 +192,7 @@
         </div>
         <div class="col-3 mt-2">
           <div class="row">
-            <div class="col-12 font-weight-bold text-danger mb-5 ms-2" id="add_micro_feeder_name"></div>
+            <div class="col-12 text-danger mb-5 ms-2" id="add_micro_feeder_name"></div>
           </div>
           <div id="uat_div" class="row small align-items-center d-none">
             <div class="col-1">
@@ -235,7 +235,7 @@
         <div id="mf_step3" class="col-9 d-none">
           As long as the feeder exposes port 30005 with Beast-Out at this IP address, you should be able to connect to
           it and use this system as stage 2 - a number of more advanced features will be missing.
-          <div class="form-group row align-items-center mb-1">
+          <div class="row align-items-center mb-1">
             <span class="col-md">
               <label for="micro_site_name">Micro feeder name (shows up on public maps if enabled later)</label>
             </span>
@@ -244,7 +244,7 @@
                      class="form-control" pattern="[\-_.a-zA-Z0-9 ]+" title="Letters, numbers, -, _, ." value="" />
             </span>
           </div>
-          <div class="form-group row align-items-center mb-1">
+          <div class="row align-items-center mb-1">
             <span class="col-md">
               <label for="micro_lat">Latitude (-90 .. +90 -- please use 5 decimals, e.g. 45.12345)</label>
             </span>
@@ -254,7 +254,7 @@
                      title="Number between -90 and 90" value="" />
             </span>
           </div>
-          <div class="form-group row align-items-center mb-1">
+          <div class="row align-items-center mb-1">
             <span class="col-md">
               <label for="micro_lon">Longitude (-180 .. +180 -- please use 5 decimals , e.g. -122.12345)</label>
             </span>
@@ -264,7 +264,7 @@
                      title="Number between -180 and 180" value="" />
             </span>
           </div>
-          <div class="form-group row align-items-center mb-1">
+          <div class="row align-items-center mb-1">
             <span class="col-md">
               <label for="micro_alt">Altitude above mean sealevel, rounded to whole meters</label>
             </span>
@@ -286,14 +286,14 @@
         When a location on a microfeeder has been updated, wait until the change shows on this page and hit apply so the updated location is used by stage2.
       </div>
       <br>
-      <div class="form-group">
+      <div>
         <button type="submit" name="stage2" value="go"
-                class="btn btn-primary btn-rounded  btn-block btn-lg p-4 my-3">Apply settings and (re)-start micro
+                class="btn btn-primary btn-rounded btn-block btn-lg p-4 my-3">Apply settings and (re)-start micro
           feeder proxies</button>
       </div>
       <br>
       <br>
-      <div class="form-group">
+      <div>
         <button type="submit" name="turn_off_stage2" value="go" class="btn btn-primary">Turn off Stage 2 Mode</button>
       </div>
       <p>{{ message }}</p>

@@ -100,14 +100,14 @@
             <tbody>
               <tr>
                 <td class="text-center" scope="row"><a href="/">*</a></td>
-                <td class="text-left"><a href="/map/">{{ list_value_by_tag("site_name", 0) }}</a></td>
+                <td><a href="/map/">{{ list_value_by_tag("site_name", 0) }}</a></td>
                 <td class="text-center"><a href="/stats/"><span class="small" id="mf_status_0"></span>
                   <br/><span class="small" id="mf_stats_0"></span></a></td>
               </tr>
               {% for site in env_value_by_tag('site_name') if not site == list_value_by_tag('site_name', 0) %}
               <tr>
                 <td class="text-center" scope="row"><a href="/?m={{loop.index}}">{{loop.index}}</a></td>
-                <td class="text-left"><a href="/map_{{loop.index}}/">{{site}}</a></td>
+                <td><a href="/map_{{loop.index}}/">{{site}}</a></td>
                 <td class="text-center"><a href="/stats_{{loop.index}}/"><span id="mf_status_{{loop.index}}" class="small"></span>
                   <br/><span id="mf_stats_{{loop.index}}" class="small"></span></a></td>
               </tr>
@@ -266,7 +266,7 @@
       </div>
       <div class="mt-3 mb-2">
         <span>Your version:</span>
-        <span class="version-badge fw-bold ms-2 ">{{ env_value_by_tag("base_version")|replace('(beta)', '')|replace('(stable)', '')|replace('(dietpi)', '') }}</span>
+        <span class="version-badge fw-bold ms-2">{{ env_value_by_tag("base_version")|replace('(beta)', '')|replace('(stable)', '')|replace('(dietpi)', '') }}</span>
       </div>
       <form method="POST" onsubmit="show_spinner(); return true;">
         <span>Latest stable:<span id="latest_tag" class="version-badge ms-2"></span></span>
@@ -280,12 +280,12 @@
         <span id="advice" class="small">&nbsp;</span>
 
         <div id="update_buttons" class="mt-2">
-          <button type="submit" class="btn btn-primary mb-3 ml-3 col-md-2" name="update_feeder_aps_stable"
+          <button type="submit" class="btn btn-primary mb-3 col-md-2" name="update_feeder_aps_stable"
                   id="update_feeder_aps_stable" disabled value="go">Update (stable)</button>
-          <button type="submit" class="btn btn-primary mb-3 ml-3 col-md-2" name="update_feeder_aps_beta"
+          <button type="submit" class="btn btn-primary mb-3 col-md-2" name="update_feeder_aps_beta"
                   id="update_feeder_aps_beta" disabled value="go">Update (beta)</button>
           {% if "dev" in channel %}
-          <button type="submit" class="btn btn-primary mb-3 ml-3 col-md-3"
+          <button type="submit" class="btn btn-primary mb-3 col-md-3"
                   name="update_feeder_aps_branch" id="update_feeder_aps_branch" value="go">
             DANGER: Update ({{ channel }})
           </button>

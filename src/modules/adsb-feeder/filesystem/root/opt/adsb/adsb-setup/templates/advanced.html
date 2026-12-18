@@ -23,17 +23,17 @@
           <span class="text-nowrap">
             <input type="radio" name="css_theme" id="css_light" value="light" {% if
               env_value_by_tag("css_theme")=="light" %} checked {% endif %}>
-            <label class="form-check-label mr-3" for="css_light">Light Theme</label>
+            <label class="form-check-label" for="css_light">Light Theme</label>
           </span>
           <span class="text-nowrap">
             <input type="radio" name="css_theme" id="css_dark" value="dark" {% if
               env_value_by_tag("css_theme")=="dark" %} checked {% endif %}>
-            <label class="form-check-label mr-3" for="css_dark">Dark Theme</label>
+            <label class="form-check-label" for="css_dark">Dark Theme</label>
           </span>
           <span class="text-nowrap">
             <input type="radio" name="css_theme" id="css_auto" value="auto" {% if
               env_value_by_tag("css_theme")=="auto" %} checked {% endif %}>
-            <label class="form-check-label mr-3" for="css_auto">Auto</label>
+            <label class="form-check-label" for="css_auto">Auto</label>
           </span>
         </div>
         <div class="col-4">
@@ -75,13 +75,13 @@
             <input type="radio" name="freedom_units" id="freedom_units" value="1" {% if
                       env_value_by_tag("freedom_units") %} checked {% endif %}
                       onclick="update_temperature_unit(1);">
-            <label class="form-check-label mr-3" for="freedom_units">Fahrenheit</label>
+            <label class="form-check-label" for="freedom_units">Fahrenheit</label>
           </span>
           <span class="text-nowrap">
             <input type="radio" name="freedom_units" id="metric_units" value="0" {% if not
                       env_value_by_tag("freedom_units") %} checked {% endif %}
                       onclick="update_temperature_unit(0)">
-            <label class="form-check-label mr-3" for="css_dark">Celsius</label>
+            <label class="form-check-label" for="css_dark">Celsius</label>
           </span>
         </div>
         <div class="col-4">
