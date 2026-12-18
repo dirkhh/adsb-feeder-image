@@ -2,7 +2,12 @@
 {% set active_page = "backup" %}
 
 {% block content %}
-<h1 class="mt-3 text-center text-danger">{% block title %} Create a backup of your configuration {% endblock %}</h1>
+<header class="ui-page-header">
+  <div>
+    <p class="ui-eyebrow"><span class="ui-eyebrow-dot"></span>System</p>
+    <h1 class="ui-page-title">{% block title %}Backup Configuration{% endblock %}</h1>
+  </div>
+</header>
 <div>
   {% with messages = get_flashed_messages() %}
   {% if messages %}

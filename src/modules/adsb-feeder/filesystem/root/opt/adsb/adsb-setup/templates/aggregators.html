@@ -1,1055 +1,1188 @@
 {% extends 'base.html' %}
 {% set active_page = "aggregators" %}
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/aggregators.css') }}" />
+
 {% if m == "0" %}
-{% set go = "go" %}{% set stay = "stay" %}
+{% set go = "go" %}{% set stay = "stay" %}{% set fa_suffix = "" %}
 {% else %}
-{% set go = "go-" ~ m %}{% set stay = "stay-" ~ m %}
+{% set go = "go-" ~ m %}{% set stay = "stay-" ~ m %}{% set fa_suffix = "_" ~ m %}
 {% endif %}
-<h1 class="mt-3 text-center text-danger">
-  {% block title %}Data Sharing Setup{% if site != "" %} for feeder {{ site }}{% endif %}{% endblock %}
-</h1>
-  <div>
-    {% with messages = get_flashed_messages() %}
-    {% if messages %}
-    {% for message in messages %}
-    <div class="alert alert-warning">
-      {{ message }}
-    </div>
-    {% endfor %}
-    {% endif %}
-    {% endwith %}
-  </div>
-<form class="row gy-2 gx-3 mx-1 mx-lg-3 mx-xl-5 align-items-center" method="post"
-      onsubmit="show_spinner(); return true;">
-  <button type="submit" class="btn btn-primary btn-rounded btn-block btn-lg p-4 mb-3" name="aggregators"
-          value={{go}}>Apply</button>
 
-  <!-- ADS-B related aggregators -->
-  {% if is_enabled('base_config') and env_value_by_tag('aggregator_choice') in ['micro', 'nano'] %}
-  <h3 class="note-primary">ADS-B</h3>
-  <div class="mt-2 mb-3 text-warning">ADS-B is enabled, however, for micro and nano feeders, the data sharing settings are handled on your stage 2 system.</div>
-  {% endif %}
-  {% if is_enabled('base_config') and not env_value_by_tag('aggregator_choice') in ['micro', 'nano', 'nonadsb'] %}
-  <div class="col-12 alert alert-info mb-3">
-    <strong>Support the community!</strong> If you're not already, consider feeding at least one (or all?) non-commercial
-    aggregator(s). Unlike commercial aggregators, they don't require accounts and some of them keep their data freely open
-    for everyone. Especially recommended is feeding adsb.lol (see below) as their data is the main source of the route data
-    shown on the ADS-B map.
-  </div>
+{% set show_adsb_notice = is_enabled('base_config') and env_value_by_tag('aggregator_choice') in ['micro', 'nano'] %}
+{% set show_adsb = is_enabled('base_config') and env_value_by_tag('aggregator_choice') not in ['micro', 'nano', 'nonadsb'] %}
+{% set show_acars = is_enabled('acarsdec') or is_enabled('acarsdec2') or is_enabled('dumpvdl2') %}
+{% set show_ais = is_enabled('shipfeeder') %}
+{% set section_count = (1 if (show_adsb or show_adsb_notice) else 0) + (1 if show_acars else 0) + (1 if show_ais else 0) %}
 
-  <h3 class="note-primary">ADS-B</h3>
-  <div class="col-12 form-check">
-    <input class="form-check-input me-1" type="checkbox" name="mlat_enable--is_enabled" id="mlat_enable--is_enabled"
-           {% if list_is_enabled("mlat_enable", m) %}checked{% endif %} />
-    <label for="mlat_enable--is_enabled">
-      Enable MLAT (for selected aggregators supporting MLAT)
-    </label>
-  </div>
-  <div class="col-12 form-check">
-    <input class="form-check-input me-1" type="checkbox" name="mlat_privacy--is_enabled" id="mlat_privacy--is_enabled"
-           {% if list_is_enabled("mlat_privacy", m) %}checked{% endif %} />
-    <label for="mlat_privacy--is_enabled">
-      Enable privacy flag (ON = your site won't be visible at all on <a
-         href="https://mlat.adsb.lol/syncmap/#lat={{ list_value_by_tag('lat', m) }}#lon={{ list_value_by_tag('lon', m) }}#zoom=10">public
-        aggregator maps</a> -- OFF = your site will be visible at an approximate location.)
-    </label>
-  </div>
+{# ---- Inline SVG Icons (crisp across macOS, Linux, Windows in light & dark) ---- #}
+{% macro icon_shield() -%}
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+{%- endmacro %}
 
-  <div class="col-12 h5 mt-3">Quick-select of <span class="text-primary">account-less</span> ADS-B aggregators you want to feed:</div>
-  <div class="col-12 col-md-6 col-lg-3 my-2">
-    <button type="button" class="btn btn-primary w-100 with-checkbox" data-mdb-ripple-init><input
-              type="radio" class="me-2" name="aggregator_choice"  id="all" value="all" required {% if env_value_by_tag("aggregator_choice")=="all" %} checked {% endif %}
-              onclick="$('.account-less').prop('checked', true); $('.uuid-fields').toggle(true);"> All</button>
-  </div>
-  <div class="col-12 col-md-6 col-lg-3 my-2">
-    <button type="button" class="btn btn-primary w-100 with-checkbox" data-mdb-ripple-init><input type="radio"
-              class="me-2" name="aggregator_choice" id="privacy" value="privacy" required {% if env_value_by_tag("aggregator_choice")=="privacy" %} checked {% endif %}
-              onclick="$('.account-less').each(function(){ var c=$(this).hasClass('privacy'); $(this).prop('checked',c); $(this).closest('.form-check').find('.uuid-fields').toggle(c); });"> Privacy</button>
-  </div>
-  <div class="col-12 col-md-6 col-lg-3 my-2">
-    <button type="button" class="btn btn-primary w-100 with-checkbox" data-mdb-ripple-init><input type="radio"
-              class="me-2" name="aggregator_choice" id="individual" value="individual" required {% if env_value_by_tag("aggregator_choice")=="individual" %} checked {% endif %}> Individual</button>
-  </div>
-  <div class="col-12 col-md-6 col-lg-3 my-2">
-    <button type="button" class="btn btn-primary w-100 with-checkbox" data-mdb-ripple-init><input type="radio"
-              class="me-2" name="aggregator_choice" id="none" value="individual" required
-              onclick="$('.account-less').prop('checked', false); $('.uuid-fields').toggle(false);"> None</button>
-  </div>
+{% macro icon_warning() -%}
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+{%- endmacro %}
 
-  <div class="col-12 mt-3 mb-1 h5">Select the ADS-B aggregators you want to feed:</div>
-  <div class="col-12 my-1">
-    <a href="https://adsb.lol">adsb.lol</a> is the main source of the route information displayed in the map.
-    Because of their open data commitment, we are able to extract likely route data from the historical data
-    and display those in the map (combined with data from other open data projects).
-    The people feeding adsb.lol are by far the largest contributors to that route data, so feeding adsb.lol is <b>highly encouraged</b>
-  </div>
-  {% macro ultrafeeder_agg_entry(conf, m) %}
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1 account-less {% if conf.policy != '' %}privacy{% endif %}"
-           name="{{ conf.identifier }}--ultrafeeder--is_enabled"
-           id="{{ conf.identifier }}--ultrafeeder--is_enabled" {{ uf_enabled(conf.identifier, m) }}
-           onclick="$('#individual').prop('checked', true);"
-           />
-    <div class="row">
-      <label class="col-12 col-md-4" for="{{ conf.identifier }}--ultrafeeder--is_enabled">
-        <a class="ms-1" href="{{ conf.website }}">{{ conf.name }}</a>
-        {% if conf.policy %}
-        <a href="{{ conf.policy }}" title="Privacy Policy" style="font-size: 0.8em;">🛡️ </a>
-        {% else %}
-        <span title="This site is missing a clear data/privacy policy" style="font-size: 0.8em;">⚠️</span>
-        {% endif %}
+{% macro icon_external() -%}
+<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+{%- endmacro %}
+
+{% macro icon_search() -%}
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+{%- endmacro %}
+
+{% macro policy_badge(url="", missing_title="This site is missing a clear data/privacy policy") -%}
+{% if url %}
+<a href="{{ url }}" target="_blank" rel="noopener" class="agg-policy-icon" title="Privacy / data policy">{{ icon_shield() }}</a>
+{% else %}
+<span class="agg-policy-icon is-missing" title="{{ missing_title }}">{{ icon_warning() }}</span>
+{% endif %}
+{%- endmacro %}
+
+{% macro agg_switch(input_id, input_name, checked_attr="", extra_class="", controls_id="", data_attrs="") -%}
+<label class="ui-switch">
+  <input type="checkbox" role="switch"
+         class="{{ extra_class }}"
+         name="{{ input_name }}"
+         id="{{ input_id }}"
+         {% if controls_id %}data-controls="{{ controls_id }}"{% endif %}
+         {{ checked_attr }}
+         {{ data_attrs|safe }} />
+</label>
+{%- endmacro %}
+
+{% macro ultrafeeder_entry(conf, m, popular=false) %}
+{% set is_on = uf_enabled(conf.identifier, m) != "" %}
+<div class="{{ 'agg-popular-item' if popular else 'agg-compact-item' }}{% if is_on %} is-enabled{% endif %}"
+     data-agg-item
+     data-account="none"
+     data-search="{{ (conf.name ~ ' ' ~ conf.identifier)|lower }}">
+  <div class="{{ 'agg-popular-top' if popular else 'agg-compact-top' }}">
+    <div class="agg-name-line">
+      <label class="agg-name" for="{{ conf.identifier }}--ultrafeeder--is_enabled">
+        <a href="{{ conf.website }}" target="_blank" rel="noopener">{{ conf.name }}<span class="agg-ext-icon">{{ icon_external() }}</span></a>
       </label>
-      <div class="col-12 col-md-8 uuid-fields" id="{{ conf.identifier.upper() }}_ULTRAFEEDER_FIELDS">
-        <label for="{{ conf.identifier }}--ultrafeeder--uuid">UUID</label>
-        <input type="text" id="{{ conf.identifier }}--ultrafeeder--uuid" name="{{ conf.identifier }}--ultrafeeder--uuid"
-               class="form-control text-end" style="width: 22em; display: inline-block;"
-               {{ uf_enabled(conf.identifier, m) | replace("checked", "required") }}
-               placeholder=" {{ conf.name }} UUID"
-               value="{{ list_value_by_tags(["ultrafeeder", conf.identifier, "uuid"], m) }}">
+      {{ policy_badge(conf.policy, "No clear privacy policy") }}
+    </div>
+    {{ agg_switch(
+         conf.identifier ~ "--ultrafeeder--is_enabled",
+         conf.identifier ~ "--ultrafeeder--is_enabled",
+         uf_enabled(conf.identifier, m),
+         "account-less" ~ (" privacy" if conf.policy != "" else ""),
+         conf.identifier.upper() ~ "_ULTRAFEEDER_FIELDS",
+         'data-quick-manual="1"'
+       ) }}
+  </div>
+  <div class="agg-fields" id="{{ conf.identifier.upper() }}_ULTRAFEEDER_FIELDS"{% if not is_on %} hidden{% endif %}>
+    <input type="text"
+           id="{{ conf.identifier }}--ultrafeeder--uuid"
+           name="{{ conf.identifier }}--ultrafeeder--uuid"
+           class="agg-input is-mono"
+           data-req="1"
+           placeholder="UUID"
+           {% if is_on %}required{% else %}disabled{% endif %}
+           value="{{ list_value_by_tags(['ultrafeeder', conf.identifier, 'uuid'], m) }}">
+  </div>
+</div>
+{% endmacro %}
+
+{% macro agg_row(name, url, cb_id, cb_name, checked_attr, account_type, desc_html, fields_id="", policy_url=None, show_policy=false, search_extra="") %}
+{% set is_on = checked_attr != "" %}
+<div class="agg-row{% if is_on %} is-enabled{% endif %}"
+     data-agg-item
+     data-account="{{ account_type }}"
+     data-search="{{ (name ~ ' ' ~ search_extra)|lower }}">
+  <div class="agg-row-info">
+    <div class="agg-name-line">
+      <label class="agg-name" for="{{ cb_id }}">
+        <a href="{{ url }}" target="_blank" rel="noopener">{{ name }}<span class="agg-ext-icon">{{ icon_external() }}</span></a>
+      </label>
+      {% if show_policy %}{{ policy_badge(policy_url) }}{% endif %}
+    </div>
+    <p class="agg-desc">{{ desc_html|safe }}</p>
+  </div>
+  <div class="agg-row-control">
+    <div class="agg-switch-row">
+      <span class="agg-status-text" data-status-label>{{ "Enabled" if is_on else "Disabled" }}</span>
+      {{ agg_switch(cb_id, cb_name, checked_attr, "", fields_id) }}
+    </div>
+    {% if caller is defined and fields_id %}
+    <div class="agg-fields" id="{{ fields_id }}"{% if not is_on %} hidden{% endif %}>
+      {{ caller() }}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endmacro %}
+
+<div class="agg-page">
+  <header class="agg-header">
+    <div>
+      <p class="agg-eyebrow"><span class="agg-eyebrow-dot"></span>Data Sharing</p>
+      <h1 class="agg-title">{% block title %}Aggregators{% endblock %}{% if site != "" %}<span class="agg-site-pill">{{ site }}</span>{% endif %}</h1>
+    </div>
+    <p class="agg-summary" id="agg-global-summary"></p>
+  </header>
+
+  {% with messages = get_flashed_messages() %}
+  {% if messages %}
+    {% for message in messages %}
+    <div class="agg-flash">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+  {% endwith %}
+
+  <form method="post" id="aggregators-form" onsubmit="show_spinner(); return true;">
+
+    {% if section_count > 0 %}
+    <div class="agg-toolbar">
+      {% if section_count > 1 %}
+      <nav class="agg-tabs" role="tablist" aria-label="Protocol sections">
+        {% if show_adsb or show_adsb_notice %}
+        <button type="button" class="ui-tab is-active" role="tab" aria-selected="true"
+                data-tab-target="panel-adsb" aria-controls="panel-adsb">
+          ADS-B{% if show_adsb %}<span class="ui-tab-count" id="tab-count-adsb"></span>{% endif %}
+        </button>
+        {% endif %}
+        {% if show_acars %}
+        <button type="button" class="ui-tab{% if not (show_adsb or show_adsb_notice) %} is-active{% endif %}"
+                role="tab" aria-selected="{{ 'true' if not (show_adsb or show_adsb_notice) else 'false' }}"
+                data-tab-target="panel-acars" aria-controls="panel-acars">
+          ACARS<span class="ui-tab-count" id="tab-count-acars"></span>
+        </button>
+        {% endif %}
+        {% if show_ais %}
+        <button type="button" class="ui-tab{% if not (show_adsb or show_adsb_notice) and not show_acars %} is-active{% endif %}"
+                role="tab" aria-selected="{{ 'true' if not (show_adsb or show_adsb_notice) and not show_acars else 'false' }}"
+                data-tab-target="panel-ais" aria-controls="panel-ais">
+          AIS<span class="ui-tab-count" id="tab-count-ais"></span>
+        </button>
+        {% endif %}
+      </nav>
+      {% endif %}
+
+      <div class="agg-filters">
+        <div class="agg-search-wrap">
+          <span class="agg-search-icon">{{ icon_search() }}</span>
+          <input type="search" id="agg-search" class="agg-search" placeholder="Filter aggregators..." aria-label="Filter aggregators" autocomplete="off" />
+        </div>
+        <div class="ui-segmented" role="group" aria-label="Filter by state">
+          <button type="button" class="ui-seg-btn is-active" data-filter="all">All</button>
+          <button type="button" class="ui-seg-btn" data-filter="enabled">Enabled</button>
+          <button type="button" class="ui-seg-btn" data-filter="none">No account</button>
+          <button type="button" class="ui-seg-btn" data-filter="account">Account</button>
+        </div>
       </div>
     </div>
-  </div>
-  {% endmacro %}
+    {% endif %}
 
-  <!-- first, some popular accountless aggregators -->
-  {% for conf in (netconfigs.values() | sort(attribute='ordinal'))[:4] %}
-  {{ ultrafeeder_agg_entry(conf, m) }}
-  {% endfor %}
+    {# ================= ADS-B SECTION ================= #}
+    {% if show_adsb_notice or show_adsb %}
+    <section class="agg-panel" id="panel-adsb" role="tabpanel" data-section="adsb">
+      {% if section_count == 1 %}
+      <div class="agg-section-head">
+        <h2 class="agg-section-title">ADS-B{% if show_adsb %}<span class="agg-section-count" id="head-count-adsb"></span>{% endif %}</h2>
+      </div>
+      {% endif %}
 
-  <div></div><div></div><!-- hspace -->
+      {% if show_adsb_notice %}
+      <div class="agg-notice">
+        ADS-B is enabled, however, for micro and nano feeders, data sharing settings are handled on your stage 2 system.
+      </div>
+      {% endif %}
 
-  <!-- next, the account-based ones -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="flightradar--is_enabled" id="flightradar--is_enabled"
-           {{ others_enabled("flightradar", m) }} />
-    <label class="mx-1 w-auto" for="flightradar--is_enabled">
-      <a href="https://www.flightradar24.com/">flightradar24</a> <a href="https://www.flightradar24.com/privacy-policy" title="Privacy Policy" style="font-size: 0.8em;">🛡️</a>
-      <div id="FR_FIELDS">
-        <label for="flightradar--key">
-          {% if not list_is_enabled('uat978',m) %}
-          Enter your FR24 sharing key (or enter your email address and click the button to request a sharing key)
-          {% else %}
-          Enter your two FR24 sharing keys (first one for ADS-B/1090, second one for UAT). For either or both of the
-          fields you can also enter your email address and the feeder will request the corresponding key for you.
-          {% endif %}
-          Please note that requesting a feeder key by entering an email will fail if you already have three feeders
-          associated with that email address. In that case you will need to email FR24 support and request that they
-          manually add another key for you (or simply use a different email address).
-        </label>
-        <input type="text" id="flightradar--key" name="flightradar--key" class="form-control w-75"
-               placeholder="existing flightradar24 ADS-B sharing key or email address"
-               value="{{ list_value_by_tags(["flightradar", "key"], m) }}" />
-        <input {% if not list_is_enabled('uat978',m) %}style="display: none;" {% endif %} type="text"
-               id="flightradar_uat--key" name="flightradar_uat--key" class="form-control w-75"
-               placeholder="existing flightradar24 UAT sharing key or email address"
-               value="{{ list_value_by_tags(["flightradar_uat", "key"], m) }}" />
-        <button type="submit" class="btn btn-primary mt-1" name="flightradar--submit" value="{{stay}}">Request
-          key</button>
+      {% if show_adsb %}
+      <!-- MLAT Settings (grouped together with override) -->
+      <div class="agg-mlat-strip">
+        <div class="agg-mlat-item">
+          <div>
+            <label class="agg-mlat-label" for="mlat_enable--is_enabled">Enable MLAT</label>
+            <p class="agg-mlat-desc">For selected aggregators supporting multilateration.</p>
+          </div>
+          {{ agg_switch("mlat_enable--is_enabled", "mlat_enable--is_enabled", "checked" if list_is_enabled("mlat_enable", m) else "") }}
+        </div>
+        <div class="agg-mlat-item">
+          <div>
+            <label class="agg-mlat-label" for="mlat_privacy--is_enabled">Privacy flag</label>
+            <p class="agg-mlat-desc">On: hidden on <a href="https://mlat.adsb.lol/syncmap/#lat={{ list_value_by_tag('lat', m) }}#lon={{ list_value_by_tag('lon', m) }}#zoom=10" target="_blank" rel="noopener">public maps</a>. Off: approximate location shown.</p>
+          </div>
+          {{ agg_switch("mlat_privacy--is_enabled", "mlat_privacy--is_enabled", "checked" if list_is_enabled("mlat_privacy", m) else "") }}
+        </div>
+        <div class="agg-mlat-name">
+          <label for="mlat_name_override">Override station name for MLAT</label>
+          <input type="text"
+                 id="mlat_name_override"
+                 name="mlat_name_override"
+                 class="agg-input"
+                 placeholder="{{ list_value_by_tags(['site_name'], m) }}"
+                 value="{{ list_value_by_tags(['mlat_name_override'], m) }}" />
+        </div>
       </div>
-    </label>
-  </div>
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="flightaware--is_enabled" id="flightaware--is_enabled"
-           {{ others_enabled("flightaware", m) }} />
-    <label class="mx-1 w-auto" for="flightaware--is_enabled">
-      <a href="https://www.flightaware.com/">FlightAware</a> <a href="https://www.flightaware.com/about/privacy/" title="Privacy Policy" style="font-size: 0.8em;">🛡️</a>
-      <div id="FA_FIELDS">
-        <label for="flightaware--key">
-          You need a FlightAware / Piaware feeder ID. If you already have one, please enter it below. Otherwise, leave
-          the field empty and click on the button and we will try to get one for you. Once this process completes and
-          the feeder ID has been filled in, open the local
-          <a id="piaware" href="" target="_blank">Piaware page</a> (this should open in a new tab) and click on the
-          "Claim this feeder on FlightAware" button.
-        </label>
-        <script>
-          var link = document.getElementById('piaware');
-          {% if m != 0 %}{% set fa_suffix = '_'~m %}{% else %}{% set fa_suffix = '' %}{% endif %}
-          link.setAttribute('href', "/fa-status{{ fa_suffix }}/");
-        </script>
-        <input type="text" id="flighaware--key" name="flightaware--key" class="form-control w-75"
-               placeholder="Piaware key" value="{{ list_value_by_tags(["flightaware", "key"], m) }}" />
-        <button type="submit" class="btn btn-primary mt-1" name="flightaware--submit" value="{{stay}}">Request
-          key</button>
+
+      <!-- Popular account-less + Quick-select -->
+      <div class="agg-group">
+        <div class="agg-group-head">
+          <h3 class="agg-group-label">Popular community (no account required)</h3>
+          <div class="ui-segmented agg-quick-select" role="radiogroup" aria-label="Quick-select account-less ADS-B aggregators">
+            <label class="ui-seg-btn">
+              <input type="radio" name="aggregator_choice" id="all" value="all" required
+                     {% if env_value_by_tag("aggregator_choice")=="all" %}checked{% endif %} />All
+            </label>
+            <label class="ui-seg-btn">
+              <input type="radio" name="aggregator_choice" id="privacy" value="privacy" required
+                     {% if env_value_by_tag("aggregator_choice")=="privacy" %}checked{% endif %} />Privacy
+            </label>
+            <label class="ui-seg-btn">
+              <input type="radio" name="aggregator_choice" id="individual" value="individual" required
+                     {% if env_value_by_tag("aggregator_choice")=="individual" %}checked{% endif %} />Individual
+            </label>
+            <label class="ui-seg-btn">
+              <input type="radio" name="aggregator_choice" id="none" value="individual" required />None
+            </label>
+          </div>
+        </div>
+
+        <div class="agg-callout" id="adsblol-blurb">
+          <div>
+            <strong>Support the community:</strong> consider feeding at least one open, non-commercial aggregator.
+            <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a> is the main source of route data shown on the map, and feeding them is encouraged.
+          </div>
+        </div>
+
+        <div class="agg-popular-grid" data-filter-container>
+          {% for conf in (netconfigs.values() | sort(attribute='ordinal'))[:4] %}
+          {{ ultrafeeder_entry(conf, m, popular=true) }}
+          {% endfor %}
+        </div>
       </div>
-    </label>
-  </div>
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="radarbox--is_enabled" id="radarbox--is_enabled"
-           {{ others_enabled("radarbox", m) }} />
-    <label class="mx-1 w-auto" for="radarbox--is_enabled">
-      <a href="https://www.airnavradar.com/" data-mdb-toggle="tooltip"
-         title="This site is missing a clear data/privacy policy">AirNav Radar</a> <a href="https://www.airnavradar.com/privacy-policy" title="Terms of Use" style="font-size: 0.8em;">🛡️</a>
-      <div id="RB_FIELDS">
-        <label for="radarbox--key">
-          You need a AirNav Radar (formerly RadarBox) sharing key. If you already have one, please enter it below. Otherwise,
-          leave the field empty and click on the button and we will try to get one for you. Please log into the
-          <a href="https://www.radarbox.com/sharing-data/claim">AirNav Radar website</a> once this process has completed
-          in order to claim the key for your account.
-        </label>
-        <input type="text" id="radarbox--key" name="radarbox--key" class="form-control w-75"
-               {{ env_values["RB"] | replace('checked', 'required') }} placeholder="AirNav Radar sharing key"
-               value="{{ list_value_by_tags(["radarbox", "key"], m) }}">
-        <button type="submit" class="btn btn-primary mt-1" name="radarbox--submit" value="{{stay}}">Request key</button>
-      </div>
-    </label>
-  </div>
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="planefinder--is_enabled" id="planefinder--is_enabled"
-           {{ others_enabled("planefinder", m) }} />
-    <label class="mx-1 w-auto" for="planefinder--is_enabled">
-      <a href="https://planefinder.net/">PlaneFinder</a> <a href="https://planefinder.net/legal/privacy-information-notice" title="Privacy Policy" style="font-size: 0.8em;">🛡️</a>
-      <div id="PF_FIELDS">
-        <label for="planefinder--key">
-          You need a PlaneFinder sharecode. If you already have one, please enter it below. Otherwise, request a
-          sharecode from their <a href="https://planefinder.net/sharing/create-sharecode">sharing portal</a>. Make sure
-          you enter the exact same location data in that form.
-        </label>
-        <input type="text" id="planefinder--key" name="planefinder--key" class="form-control w-75"
-               {{ others_enabled("planefinder", m) | replace("checked", "required" ) }}
-               placeholder=" PlaneFinder sharecode" value="{{ list_value_by_tags(["planefinder", "key"], m) }}">
-      </div>
-    </label>
-  </div>
-  <div></div><div></div><!-- hspace -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="adsbhub--is_enabled" id="adsbhub--is_enabled"
-           {{ others_enabled("adsbhub", m) }} />
-    <label class="mx-1 w-auto" for="adsbhub--is_enabled">
-      <a href="https://www.adsbhub.org/">ADSBHub</a> <a href="https://www.adsbhub.org/privacy-policy.php" title="Privacy Policy" style="font-size: 0.8em;">🛡️</a>
-      <div id="AH_FIELDS">
-        <label for="adsbhub--key">
-          To sign up for an ADSBHub station key go to
-          <a href="https://www.adsbhub.org/howtofeed.php">ADSBHub how to feed</a>, setting your station up as feeder
-          type "Linux" in "Client" mode, feeding via the "SBS" protocol. This will get you your station key. Existing
-          users can find their station key on the Settings page of the ADSBHub site.
-        </label>
-        <input type="text" id="adsbhub--key" name="adsbhub--key" class="form-control w-75"
-               {{ others_enabled("adsbhub", m) | replace("checked", "required" ) }} placeholder=" ADSBHub station key"
-               value="{{ list_value_by_tags(["adsbhub", "key"], m) }}">
-      </div>
-    </label>
-  </div>
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="opensky--is_enabled" id="opensky--is_enabled"
-           {{ others_enabled("opensky", m) }} />
-    <label class="mx-1 w-auto" for="opensky--is_enabled">
-      <a href="https://opensky-network.org/">OpenSky Network</a> <a href="https://opensky-network.org/about/privacy-policy" title="Privacy Policy" style="font-size: 0.8em;">🛡️</a>
-      <!-- this one needs automation set up with a docker container again -- and it needs two fields -->
-      <div id="OS_FIELDS">
-        <label for="opensky--key">
-          You need an OpenSky username and serial number. If you already have these, please enter them below.
-          Otherwise, please go to the <a href="https://opensky-network.org/">OpenSky website</a>
-          and register (button should be in the top right corner). Once you have an OpenSky username, enter it below
-          and click Request Key; we will get a serial for you.
-        </label>
-        <input type="text" id="opensky--user" name="opensky--user" class="form-control w-75"
-               {{ others_enabled("opensky", m) | replace("checked", "required" ) }} placeholder=" OpenSky username"
-               value="{{ list_value_by_tags(["opensky", "user"], m) }}">
-        <input type="text" id="opensky--key" name="opensky--key" class="form-control w-75"
-               placeholder="OpenSky serial number" value="{{ list_value_by_tags(["opensky", "key"], m) }}" />
-        <button type="submit" class="btn btn-primary mt-1" name="opensky--submit" value="{{stay}}">Request key</button>
-      </div>
-    </label>
-  </div>
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="planewatch--is_enabled" id="planewatch--is_enabled"
-           {{ others_enabled("planewatch", m) }} />
-    <label class="mx-1 w-auto" for="planewatch--is_enabled">
-      <a href="https://plane.watch">Plane.watch</a> <span title="This site is missing a clear data/privacy policy" style="font-size: 0.8em;">⚠️</span>
-      <div id="PW_FIELDS">
-        <label for="planewatch--key">
-          To sign up for an API key go to <a href="https://atc.plane.watch/">atc.plane.watch</a>, sign up for an
-          account, log in and click on <b>Feeders, + New Feeder</b>. Fill out the details and save the data. This will
-          show you an API key that you can enter here.
-        </label>
-        <input type="text" id="planewatch--key" name="planewatch--key" class="form-control w-75"
-               {{ others_enabled("planewatch", m) | replace("checked", "required" ) }}
-               placeholder=" Plane.watch API key" value="{{ list_value_by_tags(["planewatch", "key"], m) }}">
-      </div>
-    </label>
-  </div>
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="1090uk--is_enabled" id="1090uk--is_enabled"
-           {{ others_enabled("1090uk", m) }} />
-    <label class="mx-1 w-auto" for="1090uk--is_enabled">
-      <a href="https://1090mhz.uk/">1090MHz UK</a> <a href="https://1090mhz.uk/legal.html#privacy" title="Privacy Policy" style="font-size: 0.8em;">🛡️</a>
-      <div id="TNUK_FIELDS">
-        <label for="1090uk--key">
-          1090MHz UK is only interested in the UK and surrounding countries out to 1000nm including Ireland, Jersey,
-          Guernsey, France, Belgium, Netherlands, North Germany, Denmark, Norway, Faroe Islands. If you are in one of
-          those locations, please contact them at info@1090mhz.uk to get a sharing key.
-        </label>
-        <input type="text" id="1090uk--key" name="1090uk--key" class="form-control w-75"
-               {{ others_enabled("1090uk", m) | replace("checked", "required" ) }} placeholder=" 1090MHz UK sharing key"
-               value="{{ list_value_by_tags(["1090uk", "key"], m) }}">
-      </div>
-    </label>
-  </div>
-  <div></div><div></div><!-- hspace -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="sdrmap--is_enabled" id="sdrmap--is_enabled"
-           {{ others_enabled("sdrmap", m) }} />
-    <label class="mx-1 w-auto" for="sdrmap--is_enabled">
-      <a href="https://sdrmap.org/">sdrmap</a> <span title="This site is missing a clear data/privacy policy" style="font-size: 0.8em;">⚠️</span>
-      <div id="SM_FIELDS">
-        <label for="sdrmap--user">
-          You need an sdrmap username and password. If you already have these, please enter them below.
-          Otherwise, please send them an email at <tt>feed@sdrmap.org</tt> and request
-          an account. To make things easier, include your broad location (city/state/country) in the email.
-        </label>
-        <input type="text" id="sdrmap--user" name="sdrmap--user" class="form-control w-75"
-               {{ others_enabled("sdrmap", m) | replace("checked", "required" ) }} placeholder=" sdrmap username"
-               value="{{ list_value_by_tags(["sdrmap", "user"], m) }}">
-        <input type="text" id="sdrmap--key" name="sdrmap--key" class="form-control w-75"
-               placeholder="sdrmap password" value="{{ list_value_by_tags(["sdrmap", "key"], m) }}" />
+
+      <!-- Commercial (account required) -->
+      <div class="agg-group">
+        <div class="agg-group-head">
+          <h3 class="agg-group-label">Commercial (account required)</h3>
+        </div>
+        <div class="agg-list" data-filter-container>
+
+          {% call agg_row(
+               "flightradar24", "https://www.flightradar24.com/",
+               "flightradar--is_enabled", "flightradar--is_enabled", others_enabled("flightradar", m),
+               "account",
+               "Enter your FR24 sharing key, or your email address to request one." ~
+               (" If you have UAT enabled, two separate keys are needed." if list_is_enabled('uat978', m) else "") ~
+               " Note: requesting via email fails if you already have 3 feeders on that email.",
+               "FR_FIELDS", "https://www.flightradar24.com/privacy-policy", true, "fr24"
+             ) %}
+            <input type="text" id="flightradar--key" name="flightradar--key" class="agg-input"
+                   data-req="1" placeholder="flightradar24 ADS-B sharing key or email"
+                   {% if others_enabled("flightradar", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags(['flightradar', 'key'], m) }}" />
+            {% if list_is_enabled('uat978', m) %}
+            <input type="text" id="flightradar_uat--key" name="flightradar_uat--key" class="agg-input"
+                   placeholder="flightradar24 UAT sharing key or email"
+                   {% if not others_enabled("flightradar", m) %}disabled{% endif %}
+                   value="{{ list_value_by_tags(['flightradar_uat', 'key'], m) }}" />
+            {% endif %}
+            <button type="submit" class="ui-btn ui-btn-sm" name="flightradar--submit" value="{{ stay }}">Request key</button>
+          {% endcall %}
+
+          {% call agg_row(
+               "FlightAware", "https://www.flightaware.com/",
+               "flightaware--is_enabled", "flightaware--is_enabled", others_enabled("flightaware", m),
+               "account",
+               'Enter your Piaware feeder ID, or leave empty and click Request key to get one. Then open the <a href="/fa-status' ~ fa_suffix ~ '/" target="_blank" rel="noopener">Piaware page</a> and click "Claim this feeder on FlightAware".',
+               "FA_FIELDS", "https://www.flightaware.com/about/privacy/", true, "piaware"
+             ) %}
+            <input type="text" id="flightaware--key" name="flightaware--key" class="agg-input is-mono"
+                   placeholder="Piaware key"
+                   {% if not others_enabled("flightaware", m) %}disabled{% endif %}
+                   value="{{ list_value_by_tags(['flightaware', 'key'], m) }}" />
+            <button type="submit" class="ui-btn ui-btn-sm" name="flightaware--submit" value="{{ stay }}">Request key</button>
+          {% endcall %}
+
+          {% call agg_row(
+               "AirNav Radar", "https://www.airnavradar.com/",
+               "radarbox--is_enabled", "radarbox--is_enabled", others_enabled("radarbox", m),
+               "account",
+               'Enter your sharing key, or leave empty and click Request key. Then <a href="https://www.radarbox.com/sharing-data/claim" target="_blank" rel="noopener">claim the key</a> on their website.',
+               "RB_FIELDS", "https://www.airnavradar.com/privacy-policy", true, "radarbox"
+             ) %}
+            <input type="text" id="radarbox--key" name="radarbox--key" class="agg-input is-mono"
+                   placeholder="AirNav Radar sharing key"
+                   {% if not others_enabled("radarbox", m) %}disabled{% endif %}
+                   value="{{ list_value_by_tags(['radarbox', 'key'], m) }}" />
+            <button type="submit" class="ui-btn ui-btn-sm" name="radarbox--submit" value="{{ stay }}">Request key</button>
+          {% endcall %}
+
+          {% call agg_row(
+               "PlaneFinder", "https://planefinder.net/",
+               "planefinder--is_enabled", "planefinder--is_enabled", others_enabled("planefinder", m),
+               "account",
+               'Get a sharecode from their <a href="https://planefinder.net/sharing/create-sharecode" target="_blank" rel="noopener">sharing portal</a>, entering the same location data as this feeder.',
+               "PF_FIELDS", "https://planefinder.net/legal/privacy-information-notice", true
+             ) %}
+            <input type="text" id="planefinder--key" name="planefinder--key" class="agg-input is-mono"
+                   data-req="1" placeholder="PlaneFinder sharecode"
+                   {% if others_enabled("planefinder", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags(['planefinder', 'key'], m) }}" />
+          {% endcall %}
+
+          {% call agg_row(
+               "ADSBHub", "https://www.adsbhub.org/",
+               "adsbhub--is_enabled", "adsbhub--is_enabled", others_enabled("adsbhub", m),
+               "account",
+               'Get a station key from <a href="https://www.adsbhub.org/howtofeed.php" target="_blank" rel="noopener">ADSBHub</a>: set up as Linux feeder, Client mode, SBS protocol. Existing users find the key in their Settings.',
+               "AH_FIELDS", "https://www.adsbhub.org/privacy-policy.php", true
+             ) %}
+            <input type="text" id="adsbhub--key" name="adsbhub--key" class="agg-input is-mono"
+                   data-req="1" placeholder="ADSBHub station key"
+                   {% if others_enabled("adsbhub", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags(['adsbhub', 'key'], m) }}" />
+          {% endcall %}
+
+          {% call agg_row(
+               "OpenSky Network", "https://opensky-network.org/",
+               "opensky--is_enabled", "opensky--is_enabled", others_enabled("opensky", m),
+               "account",
+               '<a href="https://opensky-network.org/" target="_blank" rel="noopener">Register at OpenSky</a>, enter your username, and click Request key to get a serial number.',
+               "OS_FIELDS", "https://opensky-network.org/about/privacy-policy", true
+             ) %}
+            <input type="text" id="opensky--user" name="opensky--user" class="agg-input"
+                   data-req="1" placeholder="OpenSky username"
+                   {% if others_enabled("opensky", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags(['opensky', 'user'], m) }}" />
+            <input type="text" id="opensky--key" name="opensky--key" class="agg-input is-mono"
+                   placeholder="OpenSky serial number"
+                   {% if not others_enabled("opensky", m) %}disabled{% endif %}
+                   value="{{ list_value_by_tags(['opensky', 'key'], m) }}" />
+            <button type="submit" class="ui-btn ui-btn-sm" name="opensky--submit" value="{{ stay }}">Request key</button>
+          {% endcall %}
+
+          {% call agg_row(
+               "Plane.watch", "https://plane.watch",
+               "planewatch--is_enabled", "planewatch--is_enabled", others_enabled("planewatch", m),
+               "account",
+               'Sign up at <a href="https://atc.plane.watch/" target="_blank" rel="noopener">atc.plane.watch</a>, go to Feeders → New Feeder, fill in details, and copy the API key shown.',
+               "PW_FIELDS", "", true
+             ) %}
+            <input type="text" id="planewatch--key" name="planewatch--key" class="agg-input is-mono"
+                   data-req="1" placeholder="Plane.watch API key"
+                   {% if others_enabled("planewatch", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags(['planewatch', 'key'], m) }}" />
+          {% endcall %}
+
+          {% call agg_row(
+               "1090MHz UK", "https://1090mhz.uk/",
+               "1090uk--is_enabled", "1090uk--is_enabled", others_enabled("1090uk", m),
+               "account",
+               'UK and surrounding countries only (Ireland, France, Belgium, Netherlands, Scandinavia, etc.). Email <a href="mailto:info@1090mhz.uk">info@1090mhz.uk</a> to get a sharing key.',
+               "TNUK_FIELDS", "https://1090mhz.uk/legal.html#privacy", true
+             ) %}
+            <input type="text" id="1090uk--key" name="1090uk--key" class="agg-input is-mono"
+                   data-req="1" placeholder="1090MHz UK sharing key"
+                   {% if others_enabled("1090uk", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags(['1090uk', 'key'], m) }}" />
+          {% endcall %}
+
+          {% call agg_row(
+               "sdrmap", "https://sdrmap.org/",
+               "sdrmap--is_enabled", "sdrmap--is_enabled", others_enabled("sdrmap", m),
+               "account",
+               'Email <a href="mailto:feed@sdrmap.org">feed@sdrmap.org</a> to request an account; include your broad location. Same credentials shared with AIS sdrmap.',
+               "SM_FIELDS", "", true
+             ) %}
+            <input type="text" id="sdrmap--user" name="sdrmap--user" class="agg-input"
+                   data-req="1" data-sync-group="sdrmap-user" placeholder="sdrmap username"
+                   {% if others_enabled("sdrmap", m) %}required{% endif %}
+                   value="{{ list_value_by_tags(['sdrmap', 'user'], m) }}" />
+            <input type="text" id="sdrmap--key" name="sdrmap--key" class="agg-input is-mono"
+                   data-req="1" data-sync-group="sdrmap-key" placeholder="sdrmap password"
+                   {% if others_enabled("sdrmap", m) %}required{% endif %}
+                   value="{{ list_value_by_tags(['sdrmap', 'key'], m) }}" />
+          {% endcall %}
 
         </div>
-    </label>
-  </div>
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1 account-less" name="radarvirtuel--is_enabled" id="radarvirtuel--is_enabled"
-            {{ others_enabled("radarvirtuel", m) }} onclick="$('#individual').click();" />
-    <label class="mx-1 w-auto" for="radarvirtuel--is_enabled">
-      <a href="https://www.radarvirtuel.com/">RadarVirtuel</a> <span
-            title="This site is missing a clear data/privacy policy" style="font-size: 0.8em;">⚠️</span>
-    </label>
-  </div>
-  <!-- last, the out-of-favor ones -->
-  {% set ns = namespace(xy = 2) %}
-  {% for conf in (netconfigs.values() | sort(attribute='ordinal'))[4:] %}
-  {% if ns.xy % 4 == 0 %}
-  <div></div><div></div><!-- hspace -->
-  {% endif %}
-  {% set ns.xy = ns.xy + 1 %}
-  {{ ultrafeeder_agg_entry(conf, m) }}
-  {% endfor %}
-  <hr>
-  {% endif %}
-  <!-- end of the ADS-B section -->
+      </div>
 
-  <!-- ACARS section -->
-  {% if is_enabled('acarsdec') or is_enabled('acarsdec2') or is_enabled('dumpvdl2') %}
-  <h3 class="note-primary" >ACARS / VDL2 / HFDL</h3>
-  <div class="col-12 mt-3 mb-1 h5">Select the ACARS (including VDL2 / HFDL) aggregators you want to feed:</div>
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="feed_acars_adsbitalia--is_enabled" id="feed_acars_adsbitalia--is_enabled" {{ nonadsb_enabled("feed_acars_adsbitalia", m) }} />
-    <label class="mx-1 w-auto" for="feed_acars_adsbitalia--is_enabled">
-      <a href="https://adsbitalia.it/acars.html">ADSBItalia</a> is an Italian open community aggregator for ACARS, VDL2,
-      and HFDL data. No account or registration needed; see their
-      <a href="https://adsbitalia.it/feeding.html#acars">feeding documentation</a>.
-    </label>
-  </div>
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="feed_acars_airframes--is_enabled" id="feed_acars_airframes--is_enabled" {{ nonadsb_enabled("feed_acars_airframes", m) }} />
-    <label class="mx-1 w-auto" for="feed_acars_airframes--is_enabled">
-      <a href="https://airframes.io/">Airframes.io</a> is an unbiased and unfiltered transportation aggregation service
-      for data sources such as ACARS, VDL, HFDL, and SATCOM.
-      Most people interested in tracking this kind of data want to feed this aggregator.
-    </label>
-  </div>
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="feed_acars_acarsdrama--is_enabled" id="feed_acars_acarsdrama--is_enabled" {{ nonadsb_enabled("feed_acars_acarsdrama", m) }} />
-    <label class="mx-1 w-auto" for="feed_acars_acarsdrama--is_enabled">
-      <a href="https://acarsdrama.com/">AcarsDrama</a> is a rather different type of aggregator. They are mainly focused
-      on picking out things that are funny (or drama) from the large amount of ACARS data that's available. The volunteers behind AcarsDrama
-      request that you please <a href="mailto:feeders@acarsdrama.com">send email to them</a> to let them know that you are feeding them data and give
-      them an approximate location of your feeder.
-    </label>
-  </div>
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="feed_acars_adsblol--is_enabled" id="feed_acars_adsblol--is_enabled" {{ nonadsb_enabled("feed_acars_adsblol", m) }} />
-    <label class="mx-1 w-auto" for="feed_acars_adsblol--is_enabled">
-      <a href="https://www.adsb.lol/docs/open-data/aircraft-data-links/">adsb.lol</a> is focused on dumping the raw data into a publicly available github repository.
-    </label>
-  </div>
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="feed_acars_avdelphi--is_enabled"
-           id="feed_acars_avdelphi--is_enabled" {{ nonadsb_enabled("feed_acars_avdelphi", m) }} />
-    <label class="mx-1 w-auto" for="feed_acars_avdelphi--is_enabled">
-      <a href="https://avdelphi.com/">AVDelphi</a> is another aggregator for ACARS data. Note that you need to claim your
-      feed on their <a href="https://www.avdelphi.com/claim_feed.html">website</a> before you are allowed to feed them.
-    </label>
-  </div>
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="feed_acars_flightdeck--is_enabled" id="feed_acars_flightdeck--is_enabled" {{ nonadsb_enabled("feed_acars_flightdeck", m) }} />
-    <label class="mx-1 w-auto" for="feed_acars_flightdeck--is_enabled">
-      <a href="https://www.tryflightdeck.com/">FlightDeck</a>
-    </label>
-  </div>
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="feed_acars_avioadsb--is_enabled" id="feed_acars_avioadsb--is_enabled" {{ nonadsb_enabled("feed_acars_avioadsb", m) }} />
-    <label class="mx-1 w-auto" for="feed_acars_avioadsb--is_enabled">
-      <a href="https://avioadsb.org/acars">AvioADSB</a> merges ACARS, VDL2 and HFDL messages into a free API and a live
-      message feed, joined to ADS-B positions. Messages are kept for one hour and not archived. You can
-      <a href="https://avioadsb.org/api/feed/status">check that your feed arrives</a>; see their
-      <a href="https://avioadsb.org/data-policy">data policy</a>.
-    </label>
-  </div>
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="feed_acars_squawk--is_enabled" id="feed_acars_squawk--is_enabled" {{ nonadsb_enabled("feed_acars_squawk", m) }} />
-    <label class="mx-1 w-auto" for="feed_acars_squawk--is_enabled">
-      <a href="https://getsquawk.app/">Squawk</a> collects acarsdec JSON ACARS messages and dumpvdl2 JSON VDL2 messages.
-      No account or registration needed. Note that they only keep messages from US receivers; see their
-      <a href="https://getsquawk.app/privacy">privacy policy</a>.
-    </label>
-  </div>
-  <hr>
+      <!-- More community / account-less -->
+      <div class="agg-group">
+        <div class="agg-group-head">
+          <h3 class="agg-group-label">More community / account-less</h3>
+        </div>
+        <div class="agg-compact-grid" data-filter-container>
+          <div class="agg-compact-item{% if others_enabled('radarvirtuel', m) %} is-enabled{% endif %}"
+               data-agg-item
+               data-account="none"
+               data-search="radarvirtuel">
+            <div class="agg-compact-top">
+              <div class="agg-name-line">
+                <label class="agg-name" for="radarvirtuel--is_enabled">
+                  <a href="https://www.radarvirtuel.com/" target="_blank" rel="noopener">RadarVirtuel<span class="agg-ext-icon">{{ icon_external() }}</span></a>
+                </label>
+                {{ policy_badge("", "This site is missing a clear data/privacy policy") }}
+              </div>
+              {{ agg_switch("radarvirtuel--is_enabled", "radarvirtuel--is_enabled", others_enabled("radarvirtuel", m), "account-less", "", 'data-quick-manual="1"') }}
+            </div>
+          </div>
+          {% for conf in (netconfigs.values() | sort(attribute='ordinal'))[4:] %}
+          {{ ultrafeeder_entry(conf, m, popular=false) }}
+          {% endfor %}
+        </div>
+      </div>
 
-  {% endif %}
-  <!-- end of the ACARS section -->
+      <div class="agg-legend">
+        <span class="agg-legend-item">{{ icon_shield() }}<span>Link to privacy / data policy</span></span>
+        <span class="agg-legend-item"><span class="agg-policy-icon is-missing">{{ icon_warning() }}</span><span>No clear privacy / data policy provided</span></span>
+      </div>
+      {% endif %}
 
-  <!-- AIS section -->
-  <!-- always keep Airframes and AIS Catches on top, everything else sorts behind them -->
-  {% if is_enabled('shipfeeder') %}
-  <h3 class="note-primary">AIS</h3>
-  <div class="col-12 mt-3 mb-1 h5">Select the AIS aggregators you want to feed:</div>
-  <!-- Airframes.io -->
-  <div class="col-12 form-check mb-2">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_airframes--is_enabled"
-           id="ais_feed_airframes--is_enabled" {{ nonadsb_enabled("ais_feed_airframes", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_airframes--is_enabled">
-      <a href="https://airframes.io/">Airframes.io</a> is an unbiased and unfiltered transportation aggregation service
-      that also supports AIS.
-    </label>
-  </div>
-  <!-- AIS Catcher -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_aiscatcher--is_enabled"
-           id="ais_feed_aiscatcher--is_enabled" {{ nonadsb_enabled("ais_feed_aiscatcher", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_aiscatcher--is_enabled">
-      <a href="https://aiscatcher.org/">AIS Catcher</a> is a community of AIS enthusiasts dedicated to maritime tracking.
+      <div class="agg-empty" data-empty-msg hidden>No ADS-B aggregators match the current filter.</div>
+    </section>
+    {% endif %}
 
-      <div id="AISCATCHER_FIELDS">
-        <label for="aiscatcher_feeder_key">Get a Sharing Key by <a href="https://aiscatcher.org/addstation">registering
-            your station.</a>
-        </label>
-        <input type="text" id="aiscatcher_feeder_key" name="aiscatcher_feeder_key" class="form-control w-75"
-               placeholder="AIS Catcher Sharing Key" value="{{ list_value_by_tags('aiscatcher_feeder_key',m) }}" />
+    {# ================= ACARS SECTION ================= #}
+    {% if show_acars %}
+    <section class="agg-panel" id="panel-acars" role="tabpanel" data-section="acars"
+             {% if section_count > 1 and (show_adsb or show_adsb_notice) %}hidden{% endif %}>
+      {% if section_count == 1 %}
+      <div class="agg-section-head">
+        <h2 class="agg-section-title">ACARS / VDL2 / HFDL<span class="agg-section-count" id="head-count-acars"></span></h2>
       </div>
-    </label>
-  </div>
-  <!-- this is where other AIS aggregators get sorted -->
-  <!-- ADSB-Network (RadarVirtuel) -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_adsbnetwork--is_enabled"
-           id="ais_feed_adsbnetwork--is_enabled" {{ nonadsb_enabled("ais_feed_adsbnetwork", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_adsbnetwork--is_enabled">
-      <a href="https://ais.adsbnetwork.com/">ADSB-Network</a> (RadarVirtuel) is a free AIS aggregator.
-      No sign-up needed. Your station ID is taken from your RadarVirtuel ADS-B station (if enabled),
-      otherwise it defaults to your nearest airport ICAO code with <code>00</code> appended.
-    </label>
-  </div>
-  <!-- ADSBItalia -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_adsbitalia--is_enabled"
-           id="ais_feed_adsbitalia--is_enabled" {{ nonadsb_enabled("ais_feed_adsbitalia", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_adsbitalia--is_enabled">
-      <a href="https://adsbitalia.it/marine/">ADSBItalia</a> is an Italian community aggregator for AIS (and ADS-B) data.
-      No sign-up needed; your AIS station name is used as the station ID on their map.
-    </label>
-  </div>
-  <!-- AIS Commons -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_aiscommons--is_enabled"
-           id="ais_feed_aiscommons--is_enabled" {{ nonadsb_enabled("ais_feed_aiscommons", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_aiscommons--is_enabled">
-      <a href="https://aiscommons.org/">AIS Commons</a> is a free, reciprocal AIS data exchange run by a Hungarian
-      company. Without a port, your station feeds its open port: no account and no data access. The ships it hears
-      and its estimated location appear on the public map, and the sending IP address is kept for 30 days
-      (<a href="https://aiscommons.org/privacy#open-port">privacy notice</a>).
-      <div id="AISCOMMONS_FIELDS">
-        <label for="aiscommons_udp_port">Optional:
-          <a href="https://aiscommons.org/register">register your station</a>
-          to get access to the network's data, and enter the UDP port you receive here.
-        </label>
-        <input type="text" id="aiscommons_udp_port" name="aiscommons_udp_port" class="form-control w-75"
-               pattern="^\d{3,5}$"
-               placeholder="AIS Commons UDP Port (optional)" value="{{ list_value_by_tags('aiscommons_udp_port',m) }}" />
+      {% endif %}
+
+      <div class="agg-group">
+        <div class="agg-group-head">
+          <h3 class="agg-group-label">ACARS, VDL2 &amp; HFDL aggregators</h3>
+        </div>
+        <div class="agg-list" data-filter-container>
+          {{ agg_row("ADSBItalia", "https://adsbitalia.it/acars.html",
+               "feed_acars_adsbitalia--is_enabled", "feed_acars_adsbitalia--is_enabled", nonadsb_enabled("feed_acars_adsbitalia", m),
+               "none", 'Italian open community aggregator for ACARS, VDL2, and HFDL. No account or registration needed; see their <a href="https://adsbitalia.it/feeding.html#acars" target="_blank" rel="noopener">feeding documentation</a>.') }}
+
+          {{ agg_row("Airframes.io", "https://airframes.io/",
+               "feed_acars_airframes--is_enabled", "feed_acars_airframes--is_enabled", nonadsb_enabled("feed_acars_airframes", m),
+               "none", "Unbiased and unfiltered transportation aggregation for ACARS, VDL, HFDL, and SATCOM. Most people interested in tracking this kind of data want to feed this aggregator.") }}
+
+          {{ agg_row("AcarsDrama", "https://acarsdrama.com/",
+               "feed_acars_acarsdrama--is_enabled", "feed_acars_acarsdrama--is_enabled", nonadsb_enabled("feed_acars_acarsdrama", m),
+               "none", 'Focused on picking out funny or dramatic messages from ACARS data. Please <a href="mailto:feeders@acarsdrama.com">send them an email</a> with your approximate feeder location.') }}
+
+          {{ agg_row("adsb.lol", "https://www.adsb.lol/docs/open-data/aircraft-data-links/",
+               "feed_acars_adsblol--is_enabled", "feed_acars_adsblol--is_enabled", nonadsb_enabled("feed_acars_adsblol", m),
+               "none", "Dumps raw ACARS data into a publicly available GitHub repository.") }}
+
+          {{ agg_row("AVDelphi", "https://avdelphi.com/",
+               "feed_acars_avdelphi--is_enabled", "feed_acars_avdelphi--is_enabled", nonadsb_enabled("feed_acars_avdelphi", m),
+               "account", 'ACARS aggregator. You must <a href="https://www.avdelphi.com/claim_feed.html" target="_blank" rel="noopener">claim your feed</a> on their website before feeding them.') }}
+
+          {{ agg_row("FlightDeck", "https://www.tryflightdeck.com/",
+               "feed_acars_flightdeck--is_enabled", "feed_acars_flightdeck--is_enabled", nonadsb_enabled("feed_acars_flightdeck", m),
+               "none", "ACARS aggregator. No account or registration needed.") }}
+
+          {{ agg_row("AvioADSB", "https://avioadsb.org/acars",
+               "feed_acars_avioadsb--is_enabled", "feed_acars_avioadsb--is_enabled", nonadsb_enabled("feed_acars_avioadsb", m),
+               "none", 'Merges ACARS, VDL2 and HFDL into a free API and live feed joined to ADS-B positions. Messages kept for one hour. <a href="https://avioadsb.org/api/feed/status" target="_blank" rel="noopener">Check your feed status</a>; see their <a href="https://avioadsb.org/data-policy" target="_blank" rel="noopener">data policy</a>.') }}
+
+          {{ agg_row("Squawk", "https://getsquawk.app/",
+               "feed_acars_squawk--is_enabled", "feed_acars_squawk--is_enabled", nonadsb_enabled("feed_acars_squawk", m),
+               "none", 'Collects acarsdec JSON ACARS and dumpvdl2 JSON VDL2 messages. No account or registration needed. Only keeps messages from US receivers; see their <a href="https://getsquawk.app/privacy" target="_blank" rel="noopener">privacy policy</a>.') }}
+        </div>
       </div>
-    </label>
-  </div>
-  <!-- AIS Friends -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_aisfriends--is_enabled"
-           id="ais_feed_aisfriends--is_enabled" {{ nonadsb_enabled("ais_feed_aisfriends", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_aisfriends--is_enabled">
-      <a href="https://aisfriends.com/">AIS Friends</a> is volunteer AIS network aggregating data.
-      <div id="AISFRIENDS_FIELDS">
-        <label for="aisfriends_udp_port">Get a dedicated UDP port assigned by
-          <a href="https://www.aisfriends.com/register">registering your station</a> and enter
-          the UDP port you receive here.
-        </label>
-        <input type="text" id="aisfriends_udp_port" name="aisfriends_udp_port" class="form-control w-75"
-               pattern="^\d{3,5}$"
-               placeholder="AIS Friends UDP Port" value="{{ list_value_by_tags('aisfriends_udp_port',m) }}" />
+
+      <div class="agg-empty" data-empty-msg hidden>No ACARS aggregators match the current filter.</div>
+    </section>
+    {% endif %}
+
+    {# ================= AIS SECTION ================= #}
+    {% if show_ais %}
+    <section class="agg-panel" id="panel-ais" role="tabpanel" data-section="ais"
+             {% if section_count > 1 and (show_adsb or show_adsb_notice or show_acars) %}hidden{% endif %}>
+      {% if section_count == 1 %}
+      <div class="agg-section-head">
+        <h2 class="agg-section-title">AIS<span class="agg-section-count" id="head-count-ais"></span></h2>
       </div>
-    </label>
-  </div>
-  <!-- AISHub -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_aishub--is_enabled"
-           id="ais_feed_aishub--is_enabled" {{ nonadsb_enabled("ais_feed_aishub", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_aishub--is_enabled">
-      <a href="https://www.aishub.net/">AISHub</a> is a free AIS data sharing community.
-      <div id="AISHUB_FIELDS">
-        <label for="aishub_udp_port">Get a dedicated UDP port assigned by
-          <a href="https://www.aishub.net/join-us">registering your station</a>
-          and enter the UDP port you receive here.
-        </label>
-        <input type="text" id="aishub_udp_port" name="aishub_udp_port" class="form-control w-75"
-               pattern="^\d{3,5}$"
-               placeholder="AISHub UDP Port" value="{{ list_value_by_tags('aishub_udp_port',m) }}" />
+      {% endif %}
+
+      <div class="agg-group">
+        <div class="agg-group-head">
+          <h3 class="agg-group-label">Community / account-less</h3>
+        </div>
+        <div class="agg-list" data-filter-container>
+
+          {{ agg_row("Airframes.io", "https://airframes.io/",
+               "ais_feed_airframes--is_enabled", "ais_feed_airframes--is_enabled", nonadsb_enabled("ais_feed_airframes", m),
+               "none", "Unbiased and unfiltered transportation aggregation service that also supports AIS.") }}
+
+          {% call agg_row("AIS Catcher", "https://aiscatcher.org/",
+               "ais_feed_aiscatcher--is_enabled", "ais_feed_aiscatcher--is_enabled", nonadsb_enabled("ais_feed_aiscatcher", m),
+               "none", 'Community of AIS enthusiasts dedicated to maritime tracking. <a href="https://aiscatcher.org/addstation" target="_blank" rel="noopener">Register your station</a> for a Sharing Key.',
+               "AISCATCHER_FIELDS") %}
+            <input type="text" id="aiscatcher_feeder_key" name="aiscatcher_feeder_key" class="agg-input is-mono"
+                   data-req="1" placeholder="AIS Catcher Sharing Key"
+                   {% if nonadsb_enabled("ais_feed_aiscatcher", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('aiscatcher_feeder_key', m) }}" />
+          {% endcall %}
+
+          {{ agg_row("ADSB-Network (RadarVirtuel)", "https://ais.adsbnetwork.com/",
+               "ais_feed_adsbnetwork--is_enabled", "ais_feed_adsbnetwork--is_enabled", nonadsb_enabled("ais_feed_adsbnetwork", m),
+               "none", "Free AIS aggregator. No sign-up needed. Station ID taken from RadarVirtuel ADS-B station (if enabled), or defaults to nearest airport ICAO code with <code>00</code> appended.") }}
+
+          {{ agg_row("ADSBItalia", "https://adsbitalia.it/marine/",
+               "ais_feed_adsbitalia--is_enabled", "ais_feed_adsbitalia--is_enabled", nonadsb_enabled("ais_feed_adsbitalia", m),
+               "none", "Italian community aggregator for AIS (and ADS-B) data. No sign-up needed; your AIS station name is used as the station ID on their map.") }}
+
+          {% call agg_row("AIS Commons", "https://aiscommons.org/",
+               "ais_feed_aiscommons--is_enabled", "ais_feed_aiscommons--is_enabled", nonadsb_enabled("ais_feed_aiscommons", m),
+               "none", 'Free, reciprocal AIS data exchange. Without a port, feeds the open port with no account needed; ships and estimated location appear on the public map (<a href="https://aiscommons.org/privacy#open-port" target="_blank" rel="noopener">privacy notice</a>). Optionally <a href="https://aiscommons.org/register" target="_blank" rel="noopener">register</a> for data access.',
+               "AISCOMMONS_FIELDS") %}
+            <input type="text" id="aiscommons_udp_port" name="aiscommons_udp_port" class="agg-input is-mono"
+                   pattern="^\d{3,5}$" placeholder="AIS Commons UDP Port (optional)"
+                   {% if not nonadsb_enabled("ais_feed_aiscommons", m) %}disabled{% endif %}
+                   value="{{ list_value_by_tags('aiscommons_udp_port', m) }}" />
+          {% endcall %}
+
+          {% call agg_row("AIS Friends", "https://aisfriends.com/",
+               "ais_feed_aisfriends--is_enabled", "ais_feed_aisfriends--is_enabled", nonadsb_enabled("ais_feed_aisfriends", m),
+               "none", 'Volunteer AIS network. <a href="https://www.aisfriends.com/register" target="_blank" rel="noopener">Register your station</a> to receive a dedicated UDP port.',
+               "AISFRIENDS_FIELDS") %}
+            <input type="text" id="aisfriends_udp_port" name="aisfriends_udp_port" class="agg-input is-mono"
+                   data-req="1" pattern="^\d{3,5}$" placeholder="AIS Friends UDP Port"
+                   {% if nonadsb_enabled("ais_feed_aisfriends", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('aisfriends_udp_port', m) }}" />
+          {% endcall %}
+
+          {% call agg_row("AISHub", "https://www.aishub.net/",
+               "ais_feed_aishub--is_enabled", "ais_feed_aishub--is_enabled", nonadsb_enabled("ais_feed_aishub", m),
+               "none", 'Free AIS data sharing community. <a href="https://www.aishub.net/join-us" target="_blank" rel="noopener">Register your station</a> to receive a dedicated UDP port.',
+               "AISHUB_FIELDS") %}
+            <input type="text" id="aishub_udp_port" name="aishub_udp_port" class="agg-input is-mono"
+                   data-req="1" pattern="^\d{3,5}$" placeholder="AISHub UDP Port"
+                   {% if nonadsb_enabled("ais_feed_aishub", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('aishub_udp_port', m) }}" />
+          {% endcall %}
+
+          {% call agg_row("AIS Trail", "https://aistrail.com/",
+               "ais_feed_aistrail--is_enabled", "ais_feed_aistrail--is_enabled", nonadsb_enabled("ais_feed_aistrail", m),
+               "none", 'Free AIS aggregator. No account required; <a href="https://app.aistrail.com/stations/new" target="_blank" rel="noopener">register your station</a> for a feeder key.',
+               "AISTRAIL_FIELDS") %}
+            <input type="text" id="ais_aistrail_feeder_key" name="ais_aistrail_feeder_key" class="agg-input is-mono"
+                   data-req="1" placeholder="AIS Trail Feeder Key"
+                   {% if nonadsb_enabled("ais_feed_aistrail", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_aistrail_feeder_key', m) }}" />
+          {% endcall %}
+
+          {% call agg_row("APRS.fi", "https://aprs.fi/",
+               "ais_feed_aisaprsfi--is_enabled", "ais_feed_aisaprsfi--is_enabled", nonadsb_enabled("ais_feed_aisaprsfi", m),
+               "none", 'Ham radio community aggregator for AIS (and APRS) data. Use your callsign as Station ID; get the AIS Password at <a href="https://aprs.fi/?c=account" target="_blank" rel="noopener">aprs.fi/account</a>. Both are required.',
+               "APRSFI_FIELDS") %}
+            <input type="text" id="ais_aprsfi_station_id" name="ais_aprsfi_station_id" class="agg-input"
+                   data-req="1" placeholder="APRS.fi Station ID (callsign)"
+                   {% if nonadsb_enabled("ais_feed_aisaprsfi", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_aprsfi_station_id', m) }}" />
+            <input type="text" id="ais_aprsfi_feeder_key" name="ais_aprsfi_feeder_key" class="agg-input is-mono"
+                   data-req="1" placeholder="APRS.fi AIS Password"
+                   {% if nonadsb_enabled("ais_feed_aisaprsfi", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_aprsfi_feeder_key', m) }}" />
+          {% endcall %}
+
+          {% call agg_row("Gangway AIS", "https://gangwayais.com/",
+               "ais_feed_gangway--is_enabled", "ais_feed_gangway--is_enabled", nonadsb_enabled("ais_feed_gangway", m),
+               "none", 'Free AIS aggregator. <a href="https://gangwayais.com/ais/feed/" target="_blank" rel="noopener">Register your station</a> for a feeder key — expand <code>docker-shipfeeder</code> in the setup steps to find the Gangway Feeder Key.',
+               "GANGWAY_FIELDS") %}
+            <input type="text" id="ais_gangway_feeder_key" name="ais_gangway_feeder_key" class="agg-input is-mono"
+                   data-req="1" placeholder="Gangway Feeder Key"
+                   {% if nonadsb_enabled("ais_feed_gangway", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_gangway_feeder_key', m) }}" />
+          {% endcall %}
+
+          {{ agg_row("HPRadar", "https://sea.hpradar.com/",
+               "ais_feed_ais_hpradar--is_enabled", "ais_feed_ais_hpradar--is_enabled", nonadsb_enabled("ais_feed_ais_hpradar", m),
+               "none", "Free aggregator for AIS (and ADS-B) data.") }}
+
+          {{ agg_row("mlat.uk", "https://www.mlat.uk/contribute#ais",
+               "ais_feed_mlatuk--is_enabled", "ais_feed_mlatuk--is_enabled", nonadsb_enabled("ais_feed_mlatuk", m),
+               "none", "UK AIS network linked to ShipFinder. No account needed; your station appears on their coverage map.") }}
+
+          {{ agg_row("Open Waters", "https://openwaters.io/ais/",
+               "ais_feed_openwaters--is_enabled", "ais_feed_openwaters--is_enabled", nonadsb_enabled("ais_feed_openwaters", m),
+               "none", "The OpenStreetMap of AIS: a volunteer-fed network that publishes its data under open licenses. No sign-up needed.") }}
+
+          {% call agg_row("Pelyr", "https://pelyr.com/",
+               "ais_feed_pelyr--is_enabled", "ais_feed_pelyr--is_enabled", nonadsb_enabled("ais_feed_pelyr", m),
+               "none", 'Free AIS aggregator. <a href="https://dashboard.pelyr.com/" target="_blank" rel="noopener">Register your station</a> for a Station ID and Feeder Key. The setup shows a command with <code>USERPWD</code> followed by two strings separated by a colon: the first part is the station ID, the second part the feeder key.',
+               "PELYR_FIELDS") %}
+            <input type="text" id="ais_pelyr_station_id" name="ais_pelyr_station_id" class="agg-input"
+                   data-req="1" placeholder="Pelyr Station ID"
+                   {% if nonadsb_enabled("ais_feed_pelyr", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_pelyr_station_id', m) }}" />
+            <input type="text" id="ais_pelyr_feeder_key" name="ais_pelyr_feeder_key" class="agg-input is-mono"
+                   data-req="1" placeholder="Pelyr Feeder Key"
+                   {% if nonadsb_enabled("ais_feed_pelyr", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_pelyr_feeder_key', m) }}" />
+          {% endcall %}
+
+          {% call agg_row("sdrmap", "https://sdrmap.org/",
+               "ais_feed_sdrmap--is_enabled", "ais_feed_sdrmap--is_enabled", nonadsb_enabled("ais_feed_sdrmap", m),
+               "account", 'German community aggregator for AIS (and ADS-B) data. Email <a href="mailto:feed@sdrmap.org">feed@sdrmap.org</a> to request an account; include your broad location.' ~ (' Same credentials as ADS-B sdrmap.' if show_adsb else ''),
+               "SDRMAP_FIELDS") %}
+            {% if show_adsb %}
+            <input type="text" id="ais_sdrmap--user" class="agg-input"
+                   data-req="1" data-sync-group="sdrmap-user" placeholder="sdrmap username"
+                   {% if nonadsb_enabled("ais_feed_sdrmap", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags(['sdrmap', 'user'], m) }}" />
+            <input type="text" id="ais_sdrmap--key" class="agg-input is-mono"
+                   data-req="1" data-sync-group="sdrmap-key" placeholder="sdrmap password"
+                   {% if nonadsb_enabled("ais_feed_sdrmap", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags(['sdrmap', 'key'], m) }}" />
+            <span class="agg-shared-note">Synced with ADS-B sdrmap credentials.</span>
+            {% else %}
+            <input type="text" id="sdrmap--user" name="sdrmap--user" class="agg-input"
+                   data-req="1" placeholder="sdrmap username"
+                   {% if nonadsb_enabled("ais_feed_sdrmap", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags(['sdrmap', 'user'], m) }}" />
+            <input type="text" id="sdrmap--key" name="sdrmap--key" class="agg-input is-mono"
+                   data-req="1" placeholder="sdrmap password"
+                   {% if nonadsb_enabled("ais_feed_sdrmap", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags(['sdrmap', 'key'], m) }}" />
+            {% endif %}
+          {% endcall %}
+
+          {% call agg_row("UlsterRadar", "https://ulsterradar.com/",
+               "ais_feed_ulsterradar--is_enabled", "ais_feed_ulsterradar--is_enabled", nonadsb_enabled("ais_feed_ulsterradar", m),
+               "none", 'Independent flight and ship tracking network. <a href="https://ulsterradar.com/add-ais" target="_blank" rel="noopener">Register your AIS station</a> (free, no account needed) for a Station ID and Feeder Key.',
+               "ULSTERRADAR_AIS_FIELDS") %}
+            <input type="text" id="ais_ulsterradar_station_id" name="ais_ulsterradar_station_id" class="agg-input"
+                   data-req="1" pattern="^[A-Za-z0-9_\-]{3,40}$" placeholder="UlsterRadar Station ID (AIS-...)"
+                   {% if nonadsb_enabled("ais_feed_ulsterradar", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_ulsterradar_station_id', m) }}" />
+            <input type="text" id="ais_ulsterradar_feeder_key" name="ais_ulsterradar_feeder_key" class="agg-input is-mono"
+                   data-req="1" placeholder="UlsterRadar Feeder Key"
+                   {% if nonadsb_enabled("ais_feed_ulsterradar", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_ulsterradar_feeder_key', m) }}" />
+          {% endcall %}
+
+        </div>
       </div>
-    </label>
-  </div>
-  <!-- AIS Trail -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_aistrail--is_enabled"
-           id="ais_feed_aistrail--is_enabled" {{ nonadsb_enabled("ais_feed_aistrail", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_aistrail--is_enabled">
-      <a href="https://aistrail.com/">AIS Trail</a> is a free AIS aggregator. No account required; get a feeder key by
-      <a href="https://app.aistrail.com/stations/new">registering your station</a>.
-      <div class="form-group" id="AISTRAIL_FIELDS">
-        <label for="ais_aistrail_feeder_key">AIS Trail Feeder Key</label>
-        <input type="text" id="ais_aistrail_feeder_key" name="ais_aistrail_feeder_key" class="form-control w-75"
-               placeholder="AIS Trail Feeder Key" value="{{ list_value_by_tags('ais_aistrail_feeder_key',m) }}" />
+
+      <div class="agg-group">
+        <div class="agg-group-head">
+          <h3 class="agg-group-label">Account-based aggregators</h3>
+        </div>
+        <div class="agg-list" data-filter-container>
+
+          {% call agg_row("AisVesselTracker", "https://aisvesseltracker.com/",
+               "ais_feed_aisvesseltracker--is_enabled", "ais_feed_aisvesseltracker--is_enabled", nonadsb_enabled("ais_feed_aisvesseltracker", m),
+               "account", 'Also known as Voyage Radar. <a href="https://aisvesseltracker.com/account?section=stations" target="_blank" rel="noopener">Add a station</a> — from the setup line like <code>AIS-catcher -d 0 -u ais.aisvesseltracker.com xxxxx</code>, the last number is the UDP port.',
+               "AISVESSELTRACKER_FIELDS", "", false, "voyage radar") %}
+            <input type="text" id="ais_aisvesseltracker_udp_port" name="ais_aisvesseltracker_udp_port" class="agg-input is-mono"
+                   data-req="1" pattern="^\d{3,5}$" placeholder="AisVesselTracker UDP Port"
+                   {% if nonadsb_enabled("ais_feed_aisvesseltracker", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_aisvesseltracker_udp_port', m) }}" />
+          {% endcall %}
+
+          {% call agg_row("ArkSignal", "https://arksignal.net/",
+               "ais_feed_arksignal--is_enabled", "ais_feed_arksignal--is_enabled", nonadsb_enabled("ais_feed_arksignal", m),
+               "account", 'Commercial AIS aggregator. <a href="https://arksignal.net/my/ais" target="_blank" rel="noopener">Sign up</a> and create a station — the upload address looks like <code>https://arksignal.net/ais/push/feederkey</code>; copy the string after the last \'/\'.',
+               "ARKSIGNAL_FIELDS") %}
+            <input type="text" id="ais_arksignal_feeder_key" name="ais_arksignal_feeder_key" class="agg-input is-mono"
+                   data-req="1" placeholder="ArkSignal Feeder Key"
+                   {% if nonadsb_enabled("ais_feed_arksignal", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_arksignal_feeder_key', m) }}" />
+          {% endcall %}
+
+          {% call agg_row("MarineTraffic", "https://www.marinetraffic.com/",
+               "ais_feed_marinetraffic--is_enabled", "ais_feed_marinetraffic--is_enabled", nonadsb_enabled("ais_feed_marinetraffic", m),
+               "account", 'British commercial AIS aggregator. <a href="https://www.marinetraffic.com/en/join-us/cover-your-area" target="_blank" rel="noopener">Register your station</a> to receive a dedicated UDP port.',
+               "MARINETRAFFIC_FIELDS") %}
+            <input type="text" id="ais_marinetraffic_udp_port" name="ais_marinetraffic_udp_port" class="agg-input is-mono"
+                   data-req="1" pattern="^\d{3,5}$" placeholder="MarineTraffic UDP Port"
+                   {% if nonadsb_enabled("ais_feed_marinetraffic", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_marinetraffic_udp_port', m) }}" />
+          {% endcall %}
+
+          {% call agg_row("MastChain", "https://app.mastchain.io/",
+               "ais_feed_mastchain--is_enabled", "ais_feed_mastchain--is_enabled", nonadsb_enabled("ais_feed_mastchain", m),
+               "account", 'Commercial AIS aggregator. <a href="https://app.mastchain.io/" target="_blank" rel="noopener">Create a station</a> and select "Set up a DIY station". Use your account email as Station ID and the station token from Station Settings as Feeder Key.',
+               "MASTCHAIN_FIELDS") %}
+            <input type="text" id="ais_mastchain_station_id" name="ais_mastchain_station_id" class="agg-input"
+                   data-req="1" placeholder="MastChain Station ID (email address)"
+                   {% if nonadsb_enabled("ais_feed_mastchain", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_mastchain_station_id', m) }}" />
+            <input type="text" id="ais_mastchain_feeder_key" name="ais_mastchain_feeder_key" class="agg-input is-mono"
+                   data-req="1" placeholder="MastChain Feeder Key (station token)"
+                   {% if nonadsb_enabled("ais_feed_mastchain", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_mastchain_feeder_key', m) }}" />
+          {% endcall %}
+
+          {% call agg_row("MyShipTracking", "https://www.myshiptracking.com/",
+               "ais_feed_myshiptracking--is_enabled", "ais_feed_myshiptracking--is_enabled", nonadsb_enabled("ais_feed_myshiptracking", m),
+               "account", 'Greek commercial AIS aggregator. <a href="https://www.myshiptracking.com/help-center/contributors/add-your-station" target="_blank" rel="noopener">Register your station</a> to receive a dedicated UDP port.',
+               "MYSHIPTRACKING_FIELDS") %}
+            <input type="text" id="ais_myshiptracking_udp_port" name="ais_myshiptracking_udp_port" class="agg-input is-mono"
+                   data-req="1" pattern="^\d{3,5}$" placeholder="MyShipTracking UDP Port"
+                   {% if nonadsb_enabled("ais_feed_myshiptracking", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_myshiptracking_udp_port', m) }}" />
+          {% endcall %}
+
+          {% call agg_row("pocketmariner / BoatBeacon", "https://pocketmariner.com/",
+               "ais_feed_boatbeacon--is_enabled", "ais_feed_boatbeacon--is_enabled", nonadsb_enabled("ais_feed_boatbeacon", m),
+               "account", 'British commercial AIS data sharing company. Email <a href="mailto:support@pocketmariner.com">support@pocketmariner.com</a> to register. If you receive an IP and a port, use the IP:Port format.',
+               "BOATBEACON_FIELDS") %}
+            <input type="text" id="ais_boatbeacon_udp_port" name="ais_boatbeacon_udp_port" class="agg-input is-mono"
+                   data-req="1"
+                   pattern="(^\d{3,5}$)|((25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d):([1-9]\d{0,3}|[1-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])$"
+                   placeholder="BoatBeacon UDP Port"
+                   {% if nonadsb_enabled("ais_feed_boatbeacon", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_boatbeacon_udp_port', m) }}" />
+          {% endcall %}
+
+          {% call agg_row("SanNetwork", "https://www.sannetwork.net/",
+               "ais_feed_sannetwork--is_enabled", "ais_feed_sannetwork--is_enabled", nonadsb_enabled("ais_feed_sannetwork", m),
+               "account", 'Commercial AIS aggregator. <a href="https://www.sannetwork.net/" target="_blank" rel="noopener">Register your station</a> to receive a dedicated TCP port.',
+               "SANNETWORK_FIELDS") %}
+            <input type="text" id="ais_sannetwork_tcp_port" name="ais_sannetwork_tcp_port" class="agg-input is-mono"
+                   data-req="1" pattern="^\d{3,5}$" placeholder="SanNetwork TCP Port"
+                   {% if nonadsb_enabled("ais_feed_sannetwork", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_sannetwork_tcp_port', m) }}" />
+          {% endcall %}
+
+          {{ agg_row("shipfinder", "https://shipfinder.co/about",
+               "ais_feed_shipfinder--is_enabled", "ais_feed_shipfinder--is_enabled", nonadsb_enabled("ais_feed_shipfinder", m),
+               "account", "British commercial aggregator for AIS data and pictures.") }}
+
+          {% call agg_row("ShippingExplorer", "https://www.shippingexplorer.net/",
+               "ais_feed_shippingexplorer--is_enabled", "ais_feed_shippingexplorer--is_enabled", nonadsb_enabled("ais_feed_shippingexplorer", m),
+               "account", 'Spanish commercial AIS aggregator. <a href="https://www.shippingexplorer.net/en/contact" target="_blank" rel="noopener">Register your station</a> to receive a dedicated UDP port.',
+               "SHIPPINGEXPLORER_FIELDS") %}
+            <input type="text" id="ais_shippingexplorer_udp_port" name="ais_shippingexplorer_udp_port" class="agg-input is-mono"
+                   data-req="1" pattern="^\d{3,5}$" placeholder="ShippingExplorer UDP Port"
+                   {% if nonadsb_enabled("ais_feed_shippingexplorer", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_shippingexplorer_udp_port', m) }}" />
+          {% endcall %}
+
+          {% call agg_row("ShipXplorer", "https://www.shipxplorer.com/",
+               "ais_feed_shipxplorer--is_enabled", "ais_feed_shipxplorer--is_enabled", nonadsb_enabled("ais_feed_shipxplorer", m),
+               "account", 'US commercial AIS aggregator, part of AirNav Radar. <a href="https://www.shipxplorer.com/addcoverage" target="_blank" rel="noopener">Register your station</a>. Choose one feed method (mutually exclusive — configuring both sends duplicate data).',
+               "SHIPXPLORER_FIELDS") %}
+            <div class="agg-radio-group">
+              <label class="agg-radio-option" for="ais_shipxplorer_method--station">
+                <input type="radio" name="ais_shipxplorer_method" value="station"
+                       id="ais_shipxplorer_method--station" {% if shipxplorer_method == "station" %}checked{% endif %} />
+                <span>Sharing key and serial number — registers your station and tracks uptime.</span>
+              </label>
+              <div class="agg-radio-sub" id="SHIPXPLORER_STATION_FIELDS">
+                <input type="text" id="ais_shipxplorer_sharing_key" name="ais_shipxplorer_sharing_key"
+                       class="agg-input is-mono" placeholder="ShipXplorer Sharing Key"
+                       value="{{ list_value_by_tags('ais_shipxplorer_sharing_key', m) }}" />
+                <input type="text" id="ais_shipxplorer_serial_number" name="ais_shipxplorer_serial_number"
+                       class="agg-input is-mono" placeholder="ShipXplorer Serial Number (e.g. SXTRPI001234)"
+                       value="{{ list_value_by_tags('ais_shipxplorer_serial_number', m) }}" />
+              </div>
+
+              <label class="agg-radio-option" for="ais_shipxplorer_method--udp">
+                <input type="radio" name="ais_shipxplorer_method" value="udp"
+                       id="ais_shipxplorer_method--udp" {% if shipxplorer_method == "udp" %}checked{% endif %} />
+                <span>Dedicated UDP port — only sends data; station uptime is not tracked.</span>
+              </label>
+              <div class="agg-radio-sub" id="SHIPXPLORER_UDP_FIELDS">
+                <input type="text" id="ais_shipxplorer_udp_port" name="ais_shipxplorer_udp_port"
+                       pattern="^\d{3,5}$" class="agg-input is-mono" placeholder="ShipXplorer UDP Port"
+                       value="{{ list_value_by_tags('ais_shipxplorer_udp_port', m) }}" />
+              </div>
+            </div>
+          {% endcall %}
+
+          {% call agg_row("Skydex", "https://skydex.online/",
+               "ais_feed_skydex--is_enabled", "ais_feed_skydex--is_enabled", nonadsb_enabled("ais_feed_skydex", m),
+               "account", 'Commercial AIS aggregator. Get a station key at <a href="https://skydex.online/feed" target="_blank" rel="noopener">skydex.online/feed</a> (choose AIS).',
+               "SKYDEX_FIELDS") %}
+            <input type="text" id="ais_skydex_feeder_key" name="ais_skydex_feeder_key" class="agg-input is-mono"
+                   data-req="1" placeholder="Skydex Station Key"
+                   {% if nonadsb_enabled("ais_feed_skydex", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_skydex_feeder_key', m) }}" />
+          {% endcall %}
+
+          {% call agg_row("Telltale", "https://telltaleapp.ca/",
+               "ais_feed_telltale--is_enabled", "ais_feed_telltale--is_enabled", nonadsb_enabled("ais_feed_telltale", m),
+               "account", 'Sailing race tracker. <a href="https://telltaleapp.ca/stations/ais" target="_blank" rel="noopener">Add a station</a> — from the setup line like <code>AIS-catcher -u ais.telltaleapp.ca xxxxx</code>, the last number is the UDP port.',
+               "TELLTALE_FIELDS") %}
+            <input type="text" id="ais_telltale_udp_port" name="ais_telltale_udp_port" class="agg-input is-mono"
+                   data-req="1" pattern="^\d{3,5}$" placeholder="Telltale UDP Port"
+                   {% if nonadsb_enabled("ais_feed_telltale", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_telltale_udp_port', m) }}" />
+          {% endcall %}
+
+          {% call agg_row("VesselFinder", "https://stations.vesselfinder.com/",
+               "ais_feed_vesselfinder--is_enabled", "ais_feed_vesselfinder--is_enabled", nonadsb_enabled("ais_feed_vesselfinder", m),
+               "account", 'Bulgarian commercial AIS aggregator. <a href="https://stations.vesselfinder.com/become-partner" target="_blank" rel="noopener">Register your station</a> to receive a dedicated UDP port.',
+               "VESSELFINDER_FIELDS") %}
+            <input type="text" id="ais_vesselfinder_udp_port" name="ais_vesselfinder_udp_port" class="agg-input is-mono"
+                   data-req="1" pattern="^\d{3,5}$" placeholder="VesselFinder UDP Port"
+                   {% if nonadsb_enabled("ais_feed_vesselfinder", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_vesselfinder_udp_port', m) }}" />
+          {% endcall %}
+
+          {% call agg_row("VesselTracker", "https://www.vesseltracker.com/en/static/antenna-partner.html",
+               "ais_feed_vesseltracker--is_enabled", "ais_feed_vesseltracker--is_enabled", nonadsb_enabled("ais_feed_vesseltracker", m),
+               "account", 'German commercial AIS aggregator. <a href="https://www.vesseltracker.com/en/static/antenna-partner.html" target="_blank" rel="noopener">Register as an antenna partner</a> to receive a dedicated UDP port.',
+               "VESSELTRACKER_FIELDS") %}
+            <input type="text" id="ais_vesseltracker_udp_port" name="ais_vesseltracker_udp_port" class="agg-input is-mono"
+                   data-req="1" pattern="^\d{3,5}$" placeholder="VesselTracker UDP Port"
+                   {% if nonadsb_enabled("ais_feed_vesseltracker", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_vesseltracker_udp_port', m) }}" />
+          {% endcall %}
+
+        </div>
       </div>
-    </label>
-  </div>
-  <!-- APRS.fi -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_aisaprsfi--is_enabled"
-           id="ais_feed_aisaprsfi--is_enabled" {{ nonadsb_enabled("ais_feed_aisaprsfi", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_aisaprsfi--is_enabled">
-      <a href="https://aprs.fi/">APRS.fi</a> is a ham radio community aggregator for AIS (and APRS) data.
-      <div class="form-group" id="APRSFI_FIELDS">
-        <label for="ais_aprsfi_station_id">Use your ham radio callsign as the Station ID. Get the AIS Password at
-          <a href="https://aprs.fi/?c=account">aprs.fi/account</a>. Both are required.
-        </label>
-        <input type="text" id="ais_aprsfi_station_id" name="ais_aprsfi_station_id" class="form-control w-75"
-               placeholder="APRS.fi Station ID (callsign)" value="{{ list_value_by_tags('ais_aprsfi_station_id',m) }}" />
-        <input type="text" id="ais_aprsfi_feeder_key" name="ais_aprsfi_feeder_key" class="form-control w-75"
-               placeholder="APRS.fi AIS Password" value="{{ list_value_by_tags('ais_aprsfi_feeder_key',m) }}" />
+
+      <div class="agg-empty" data-empty-msg hidden>No AIS aggregators match the current filter.</div>
+    </section>
+    {% endif %}
+
+    <!-- Calm Sticky Save Bar with Dirty-State Tracking -->
+    <div class="agg-save-bar" id="agg-save-bar">
+      <div class="agg-dirty-status">
+        <span class="agg-dirty-dot" aria-hidden="true"></span>
+        <span id="agg-dirty-text">No unsaved changes</span>
       </div>
-    </label>
-  </div>
-  <!-- Gangway AIS -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_gangway--is_enabled"
-           id="ais_feed_gangway--is_enabled" {{ nonadsb_enabled("ais_feed_gangway", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_gangway--is_enabled">
-      <a href="https://gangwayais.com/">Gangway AIS</a> is a free AIS aggregator.
-      <a href="https://gangwayais.com/ais/feed/">Register your station</a> to get a feeder key. By default you are
-      only shown a UDP Port, but once you expand <code>docker-shipfeeder</code> in the setup steps you will see
-      the Gangway Feeder Key.
-      <div class="form-group" id="GANGWAY_FIELDS">
-        <label for="ais_gangway_feeder_key">Gangway AIS Feeder Key</label>
-        <input type="text" id="ais_gangway_feeder_key" name="ais_gangway_feeder_key" class="form-control w-75"
-               placeholder="Gangway Feeder Key" value="{{ list_value_by_tags('ais_gangway_feeder_key',m) }}" />
-      </div>
-    </label>
-  </div>
-  <!--     HPRadar    -->
-  <div class="col-12 form-check mb-2">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_ais_hpradar--is_enabled"
-           id="ais_feed_ais_hpradar--is_enabled" {{ nonadsb_enabled("ais_feed_ais_hpradar", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_ais_hpradar--is_enabled">
-      <a href="https://sea.hpradar.com/">HPRadar</a> is a free aggregator for AIS (and ADS-B) data.
-    </label>
-  </div>
-  <!--     mlat.uk    -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_mlatuk--is_enabled"
-           id="ais_feed_mlatuk--is_enabled" {{ nonadsb_enabled("ais_feed_mlatuk", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_mlatuk--is_enabled">
-      <a href="https://www.mlat.uk/contribute#ais">mlat.uk</a> is a UK AIS network linked to ShipFinder. No
-      account needed; your station appears on their coverage map.
-    </label>
-  </div>
-  <!--     UlsterRadar    -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_ulsterradar--is_enabled"
-           id="ais_feed_ulsterradar--is_enabled" {{ nonadsb_enabled("ais_feed_ulsterradar", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_ulsterradar--is_enabled">
-      <a href="https://ulsterradar.com/">UlsterRadar</a> is an independent flight and ship tracking network (it also
-      takes ADS-B, see above).
-      <div id="ULSTERRADAR_AIS_FIELDS">
-        <label for="ais_ulsterradar_station_id">Get a Station ID and Feeder Key by
-          <a href="https://ulsterradar.com/add-ais">registering your AIS station</a> (free, no account needed).
-        </label>
-        <input type="text" id="ais_ulsterradar_station_id" name="ais_ulsterradar_station_id" class="form-control w-75"
-               pattern="^[A-Za-z0-9_\-]{3,40}$"
-               placeholder="UlsterRadar Station ID (AIS-...)" value="{{ list_value_by_tags('ais_ulsterradar_station_id',m) }}" />
-        <input type="text" id="ais_ulsterradar_feeder_key" name="ais_ulsterradar_feeder_key" class="form-control w-75"
-               placeholder="UlsterRadar Feeder Key" value="{{ list_value_by_tags('ais_ulsterradar_feeder_key',m) }}" />
-      </div>
-    </label>
-  </div>
-  <!--     Open Waters    -->
-  <div class="col-12 form-check mb-2">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_openwaters--is_enabled"
-           id="ais_feed_openwaters--is_enabled" {{ nonadsb_enabled("ais_feed_openwaters", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_openwaters--is_enabled">
-      <a href="https://openwaters.io/ais/">Open Waters</a> is the OpenStreetMap of AIS: a volunteer-fed network that
-      publishes its data under open licenses. No sign-up needed.
-    </label>
-  </div>
-  <!--     sdrmap    -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_sdrmap--is_enabled"
-           id="ais_feed_sdrmap--is_enabled" {{ nonadsb_enabled("ais_feed_sdrmap", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_sdrmap--is_enabled">
-      <a href="https://sdrmap.org/">sdrmap</a> is a German community aggregator for AIS (and ADS-B) data.
-      <div id="SDRMAP_FIELDS">
-        <label for="sdrmap--user">
-          You need an sdrmap username and password. Please send an email to <a href="mailto:feed@sdrmap.org">feed@sdrmap.org</a> and request an account. To make things easier, include your broad location (city/state/country) in the email.
-          In case you are feeding both ADS-B and AIS, you will use the same credentials.
-        </label>
-        <input type="text" id="sdrmap--user" name="sdrmap--user" class="form-control w-75"
-               {{ nonadsb_enabled("ais_feed_sdrmap", m) | replace("checked", "required" ) }} placeholder=" sdrmap username"
-               value="{{ list_value_by_tags(['sdrmap','user'], 0) }}">
-        <input type="text" id="sdrmap--key" name="sdrmap--key" class="form-control w-75"
-               {{ nonadsb_enabled("ais_feed_sdrmap", m) | replace("checked", "required" ) }} placeholder=" sdrmap password"
-               value="{{ list_value_by_tags(['sdrmap', 'key'], m) }}" />
-      </div>
-    </label>
-  </div>
-  <!-- Pelyr -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_pelyr--is_enabled"
-           id="ais_feed_pelyr--is_enabled" {{ nonadsb_enabled("ais_feed_pelyr", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_pelyr--is_enabled">
-      <a href="https://pelyr.com/">Pelyr</a> is a free AIS aggregator.
-      <div class="form-group" id="PELYR_FIELDS">
-        <label for="ais_pelyr_station_id"><a href="https://dashboard.pelyr.com/">Register your station</a> to get a Station ID and Feeder Key.
-               Both the Station ID and Feeder Key are required. The process to add a new station is rather convoluted and the resulting fields
-               are unreasonably hard to copy -- you'll get a command that includes the keyword <code>USERPWD</code> and after this two complex strings,
-               separated by a colon, something like
-              <br><code>00000000-0000-0000-0000-000000000000:longalphanumericstring</code> -- the first part is the station ID, the second part the feeder key</label>
-        <input type="text" id="ais_pelyr_station_id" name="ais_pelyr_station_id" class="form-control w-75"
-               placeholder="Pelyr Station ID" value="{{ list_value_by_tags('ais_pelyr_station_id',m) }}" />
-        <input type="text" id="ais_pelyr_feeder_key" name="ais_pelyr_feeder_key" class="form-control w-75"
-               placeholder="Pelyr Feeder Key" value="{{ list_value_by_tags('ais_pelyr_feeder_key',m) }}" />
-      </div>
-    </label>
-  </div>
-  <!--     MastChain    -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_mastchain--is_enabled"
-           id="ais_feed_mastchain--is_enabled" {{ nonadsb_enabled("ais_feed_mastchain", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_mastchain--is_enabled">
-      <a href="https://app.mastchain.io/">MastChain</a> is a commercial AIS aggregator.
-      <div class="form-group" id="MASTCHAIN_FIELDS">
-        <label for="ais_mastchain_station_id">
-          <a href="https://app.mastchain.io/">Create a station</a> at MastChain and select "Set up a DIY station".
-          Use your account email address as the Station ID and the station token from Station Settings as the Feeder Key.
-        </label>
-        <input type="text" id="ais_mastchain_station_id" name="ais_mastchain_station_id" class="form-control w-75"
-               placeholder="MastChain Station ID (email address)" value="{{ list_value_by_tags('ais_mastchain_station_id',m) }}" />
-        <input type="text" id="ais_mastchain_feeder_key" name="ais_mastchain_feeder_key" class="form-control w-75"
-               placeholder="MastChain Feeder Key (station token)" value="{{ list_value_by_tags('ais_mastchain_feeder_key',m) }}" />
-      </div>
-    </label>
-  </div>
-  <!--     MarineTraffic    -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_marinetraffic--is_enabled"
-            id="ais_feed_marinetraffic--is_enabled" {{ nonadsb_enabled("ais_feed_marinetraffic", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_marinetraffic--is_enabled">
-      <a href="https://www.marinetraffic.com/">MarineTraffic</a> is a British commercial aggregator for AIS data.
-      <div id="MARINETRAFFIC_FIELDS">
-        <label for="ais_marinetraffic_udp_port">Get a dedicated UDP port assigned by
-          by <a href="https://www.marinetraffic.com/en/join-us/cover-your-area">registering your station</a> and enter
-          the UDP port you receive here.
-        </label>
-        <input type="text" id="ais_marinetraffic_udp_port" name="ais_marinetraffic_udp_port" class="form-control w-75"
-                pattern="^\d{3,5}$"
-                placeholder="MarineTraffic UDP Port" value="{{ list_value_by_tags('ais_marinetraffic_udp_port',m) }}" />
-      </div>
-    </label>
-  </div>
-  <!--     MyShipTracking    -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_myshiptracking--is_enabled"
-            id="ais_feed_myshiptracking--is_enabled" {{ nonadsb_enabled("ais_feed_myshiptracking", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_myshiptracking--is_enabled">
-      <a href="https://www.myshiptracking.com/">MyShipTracking</a> is a Greek commercial aggregator for AIS data.
-      <div id="MYSHIPTRACKING_FIELDS">
-        <label for="ais_myshiptracking_udp_port">Get a dedicated UDP port assigned by
-          by <a href="https://www.myshiptracking.com/help-center/contributors/add-your-station">registering your
-            station</a> and enter
-          the UDP port you receive here.
-        </label>
-        <input type="text" id="ais_myshiptracking_udp_port" name="ais_myshiptracking_udp_port" class="form-control w-75"
-                pattern="^\d{3,5}$"
-                placeholder="MyShipTracking UDP Port" value="{{ list_value_by_tags('ais_myshiptracking_udp_port',m) }}" />
-      </div>
-    </label>
-  </div>
-  <!--     pocketmariner / Boatbeacon    -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_boatbeacon--is_enabled"
-            id="ais_feed_boatbeacon--is_enabled" {{ nonadsb_enabled("ais_feed_boatbeacon", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_boatbeacon--is_enabled">
-      <a href="https://pocketmariner.com/">pocketmariner / BoatBeacon</a> is a British commercial AIS data sharing company.
-      <div id="BOATBEACON_FIELDS">
-        <label for="ais_boatbeacon_udp_port">Get a dedicated UDP port assigned by sending an email to
-          <a href="mailto:support@pocketmariner.com">support@pocketmariner.com</a> registering your station
-          and enter the UDP port you receive here. If you receive an IP and a port, use this format: IP:Port
-        </label>
-        <input type="text" id="ais_boatbeacon_udp_port" name="ais_boatbeacon_udp_port" class="form-control w-75"
-                pattern="(^\d{3,5}$)|((25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d):([1-9]\d{0,3}|[1-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])$"
-                placeholder="BoatBeacon UDP Port" value="{{ list_value_by_tags('ais_boatbeacon_udp_port',m) }}" />
-      </div>
-    </label>
-  </div>
-  <!--     Skydex    -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_skydex--is_enabled"
-           id="ais_feed_skydex--is_enabled" {{ nonadsb_enabled("ais_feed_skydex", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_skydex--is_enabled">
-      <a href="https://skydex.online/">Skydex</a> is a commercial AIS aggregator.
-      <div class="form-group" id="SKYDEX_FIELDS">
-        <label for="ais_skydex_feeder_key">Get a station key at
-          <a href="https://skydex.online/feed">skydex.online/feed</a> (choose AIS) and enter it here.
-        </label>
-        <input type="text" id="ais_skydex_feeder_key" name="ais_skydex_feeder_key" class="form-control w-75"
-               placeholder="Skydex Station Key" value="{{ list_value_by_tags('ais_skydex_feeder_key',m) }}" />
-      </div>
-    </label>
-  </div>
-  <!--     SanNetwork    -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_sannetwork--is_enabled"
-           id="ais_feed_sannetwork--is_enabled" {{ nonadsb_enabled("ais_feed_sannetwork", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_sannetwork--is_enabled">
-      <a href="https://www.sannetwork.net/">SanNetwork</a> is a commercial AIS aggregator.
-      <div class="form-group" id="SANNETWORK_FIELDS">
-        <label for="ais_sannetwork_tcp_port">Get a dedicated TCP port by
-          <a href="https://www.sannetwork.net/">registering your station</a> and enter the TCP port here.
-        </label>
-        <input type="text" id="ais_sannetwork_tcp_port" name="ais_sannetwork_tcp_port" class="form-control w-75"
-               pattern="^\d{3,5}$"
-               placeholder="SanNetwork TCP Port" value="{{ list_value_by_tags('ais_sannetwork_tcp_port',m) }}" />
-      </div>
-    </label>
-  </div>
-  <!--     shipfinder    -->
-  <div class="col-12 form-check mb-2">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_shipfinder--is_enabled"
-           id="ais_feed_shipfinder--is_enabled" {{ nonadsb_enabled("ais_feed_shipfinder", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_shipfinder--is_enabled">
-      <a href="https://shipfinder.co/about">shipfinder</a> is a British commercial aggregator for AIS data and pictures.
-    </label>
-  </div>
-  <!--     ShippingExplorer    -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_shippingexplorer--is_enabled"
-           id="ais_feed_shippingexplorer--is_enabled" {{ nonadsb_enabled("ais_feed_shippingexplorer", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_shippingexplorer--is_enabled">
-      <a href="https://www.shippingexplorer.net/">ShippingExplorer</a> is a Spanish commercial aggregator for AIS data.
-      <div id="SHIPPINGEXPLORER_FIELDS">
-        <label for="ais_shippingexplorer_udp_port">Get a dedicated UDP port assigned by
-          by <a href="https://www.shippingexplorer.net/en/contact">registering your station</a> and enter
-          the UDP port you receive here.
-        </label>
-        <input type="text" id="ais_shippingexplorer_udp_port" name="ais_shippingexplorer_udp_port" class="form-control w-75"
-               pattern="^\d{3,5}$"
-               placeholder="ShippingExplorer UDP Port" value="{{ list_value_by_tags('ais_shippingexplorer_udp_port',m) }}" />
-      </div>
-    </label>
-  </div>
-  <!--     ShipXplorer    -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_shipxplorer--is_enabled"
-           id="ais_feed_shipxplorer--is_enabled" {{ nonadsb_enabled("ais_feed_shipxplorer", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_shipxplorer--is_enabled">
-      <a href="https://www.shipxplorer.com//">ShipXplorer</a> is a US commercial aggregator for AIS data, part of AirNav Radar.
-    </label>
-    <!-- the fields are outside the label on purpose: the radio buttons and their own labels
-         would otherwise toggle the checkbox above -->
-    <div class="ms-1" id="SHIPXPLORER_FIELDS">
-      <div class="mb-1">
-        <a href="https://www.shipxplorer.com/addcoverage">Register your station</a> with ShipXplorer, then pick
-        one of the two ways to feed. They are mutually exclusive &ndash; configuring both results in duplicate
-        data being sent.
-      </div>
-      <div class="form-check">
-        <input type="radio" class="form-check-input" name="ais_shipxplorer_method" value="station"
-               id="ais_shipxplorer_method--station" {% if shipxplorer_method == "station" %}checked{% endif %} />
-        <label class="form-check-label" for="ais_shipxplorer_method--station">
-          Sharing key and serial number &ndash; this registers your station, so ShipXplorer shows it as online
-          and tracks its uptime.
-        </label>
-      </div>
-      <div class="mb-2 ms-4" id="SHIPXPLORER_STATION_FIELDS">
-        <input type="text" id="ais_shipxplorer_sharing_key" name="ais_shipxplorer_sharing_key"
-               class="form-control w-75" placeholder="ShipXplorer Sharing Key"
-               value="{{ list_value_by_tags('ais_shipxplorer_sharing_key',m) }}" />
-        <input type="text" id="ais_shipxplorer_serial_number" name="ais_shipxplorer_serial_number"
-               class="form-control w-75" placeholder="ShipXplorer Serial Number (e.g. SXTRPI001234)"
-               value="{{ list_value_by_tags('ais_shipxplorer_serial_number',m) }}" />
-      </div>
-      <div class="form-check">
-        <input type="radio" class="form-check-input" name="ais_shipxplorer_method" value="udp"
-               id="ais_shipxplorer_method--udp" {% if shipxplorer_method == "udp" %}checked{% endif %} />
-        <label class="form-check-label" for="ais_shipxplorer_method--udp">
-          Dedicated UDP port &ndash; this only sends data, so your station's uptime is not tracked.
-        </label>
-      </div>
-      <div class="ms-4" id="SHIPXPLORER_UDP_FIELDS">
-        <input type="text" id="ais_shipxplorer_udp_port" name="ais_shipxplorer_udp_port"
-               pattern="^\d{3,5}$"
-               class="form-control w-75" placeholder="ShipXplorer UDP Port"
-               value="{{ list_value_by_tags('ais_shipxplorer_udp_port',m) }}" />
+      <div class="agg-save-actions">
+        <button type="button" class="ui-btn" id="agg-discard-btn" disabled>Discard</button>
+        <button type="submit" class="ui-btn ui-btn-primary" id="agg-save-btn" name="aggregators" value="{{ go }}" disabled>Save changes</button>
       </div>
     </div>
-  </div>
-  <!--     ArkSignal    -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_arksignal--is_enabled"
-           id="ais_feed_arksignal--is_enabled" {{ nonadsb_enabled("ais_feed_arksignal", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_arksignal--is_enabled">
-      <a href="https://arksignal.net/">ArkSignal</a> is a commercial AIS aggregator.
-      <div class="form-group" id="ARKSIGNAL_FIELDS">
-        <label for="ais_arksignal_feeder_key">Get a feeder key by
-          <a href="https://arksignal.net/my/ais">signing up at ArkSignal</a> and enter it here. Once you create the station you can
-          expand the station card and will see an upload address of the form
-          <br><code>https://arksignal.net/ais/push/feederkey</code> -- copy the complex string after the last '/' into this input field.
-        </label>
-        <input type="text" id="ais_arksignal_feeder_key" name="ais_arksignal_feeder_key" class="form-control w-75"
-               placeholder="ArkSignal Feeder Key" value="{{ list_value_by_tags('ais_arksignal_feeder_key',m) }}" />
-      </div>
-    </label>
-  </div>
-  <!--     AisVesselTracker    -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_aisvesseltracker--is_enabled"
-           id="ais_feed_aisvesseltracker--is_enabled" {{ nonadsb_enabled("ais_feed_aisvesseltracker", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_aisvesseltracker--is_enabled">
-      <a href="https://aisvesseltracker.com/">AisVesselTracker</a> (also known as Voyage Radar) is a commercial AIS aggregator.
-      <div class="form-group" id="AISVESSELTRACKER_FIELDS">
-        <label for="ais_aisvesseltracker_udp_port">Get a dedicated UDP port by
-          <a href="https://aisvesseltracker.com/account?section=stations">adding a station</a> and enter the
-          UDP port here. After you create your station you will be shown a line similar to
-          <br><code>AIS-catcher -d 0 -u ais.aisvesseltracker.com xxxxx</code> -- that number at the end is the UDP port to enter.
-        </label>
-        <input type="text" id="ais_aisvesseltracker_udp_port" name="ais_aisvesseltracker_udp_port"
-               class="form-control w-75" pattern="^\d{3,5}$"
-               placeholder="AisVesselTracker UDP Port" value="{{ list_value_by_tags('ais_aisvesseltracker_udp_port',m) }}" />
-      </div>
-    </label>
-  </div>
-  <!--     Telltale    -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_telltale--is_enabled"
-           id="ais_feed_telltale--is_enabled" {{ nonadsb_enabled("ais_feed_telltale", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_telltale--is_enabled">
-      <a href="https://telltaleapp.ca/">Telltale</a> is a sailing race tracker.
-      <div class="form-group" id="TELLTALE_FIELDS">
-        <label for="ais_telltale_udp_port">Get a dedicated UDP port by
-          <a href="https://telltaleapp.ca/stations/ais">adding a station</a> and enter the UDP port here.
-          After you create your station, Telltale will show you an AIS-catcher line like
-          <br><code>AIS-catcher -u ais.telltaleapp.ca xxxxx</code> - that number at the end is the UDP port to enter.
-        </label>
-        <input type="text" id="ais_telltale_udp_port" name="ais_telltale_udp_port" class="form-control w-75"
-               pattern="^\d{3,5}$"
-               placeholder="Telltale UDP Port" value="{{ list_value_by_tags('ais_telltale_udp_port',m) }}" />
-      </div>
-    </label>
-  </div>
-  <!--     VesselFinder    -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_vesselfinder--is_enabled"
-           id="ais_feed_vesselfinder--is_enabled" {{ nonadsb_enabled("ais_feed_vesselfinder", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_vesselfinder--is_enabled">
-      <a href="https://stations.vesselfinder.com/">VesselFinder</a> is a Bulgarian commercial aggregator for AIS data.
-      <div id="VESSELFINDER_FIELDS">
-        <label for="ais_vesselfinder_udp_port">Get a dedicated UDP port assigned by
-          by <a href="https://stations.vesselfinder.com/become-partner">registering your station</a> and enter
-          the UDP port you receive here.
-        </label>
-        <input type="text" id="ais_vesselfinder_udp_port" name="ais_vesselfinder_udp_port"
-               pattern="^\d{3,5}$"
-               class="form-control w-75" placeholder="VesselFinder UDP Port"
-               value="{{ list_value_by_tags('ais_vesselfinder_udp_port',m) }}" />
-      </div>
-    </label>
-  </div>
-  <!--     VesselTracker    -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_vesseltracker--is_enabled"
-           id="ais_feed_vesseltracker--is_enabled" {{ nonadsb_enabled("ais_feed_vesseltracker", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_vesseltracker--is_enabled">
-      <a href="https://www.vesseltracker.com/en/static/antenna-partner.html">VesselTracker</a> is a German commercial AIS aggregator.
-      <div class="form-group" id="VESSELTRACKER_FIELDS">
-        <label for="ais_vesseltracker_udp_port">Get a dedicated UDP port by
-          <a href="https://www.vesseltracker.com/en/static/antenna-partner.html">registering as an antenna partner</a>
-          and enter the UDP port here.
-        </label>
-        <input type="text" id="ais_vesseltracker_udp_port" name="ais_vesseltracker_udp_port"
-               class="form-control w-75" pattern="^\d{3,5}$"
-               placeholder="VesselTracker UDP Port" value="{{ list_value_by_tags('ais_vesseltracker_udp_port',m) }}" />
-      </div>
-    </label>
-  </div>
 
-  <hr>
-  {% endif %}
-  <!-- end of the AIS section -->
+  </form>
+</div>
 
-  <button type="submit" class="btn btn-primary btn-rounded btn-block btn-lg p-4 mb-3 my-5" name="aggregators"
-          value={{go}}>Apply</button>
-
-  <div class="container-fluid mt-2 mb-4 small text-muted" id="emoji_key">
-      <span class="ms-2">🛡️ = link to the site's privacy / data policy</span>
-      <span class="ms-3">⚠️ = site does not provide a clear privacy / data policy</span>
-  </div>
-
-  <div class="col-12">
-    <label for="mlat_name_override">
-      Override station name for MLAT:
-    </label>
-    <input
-      type="text" id="mlat_name_override" name="mlat_name_override"
-      class="form-control" style="width: 22em; display: inline-block;"
-      placeholder="{{ list_value_by_tags(["site_name"], m) }}"
-      value="{{ list_value_by_tags(["mlat_name_override"], m) }}"
-    />
-  </div>
-
-</form>
 <script>
-  const box_fields = [
-    ["flightradar--is_enabled", "FR_FIELDS", ["flightradar--key"]],
-    ["planewatch--is_enabled", "PW_FIELDS", ["planewatch--key"]],
-    ["flightaware--is_enabled", "FA_FIELDS", []],
-    ["radarbox--is_enabled", "RB_FIELDS", []],
-    ["planefinder--is_enabled", "PF_FIELDS", ["planefinder--key"]],
-    ["adsbhub--is_enabled", "AH_FIELDS", ["adsbhub--key"]],
-    ["opensky--is_enabled", "OS_FIELDS", ["opensky--user"]],
-    ["1090uk--is_enabled", "TNUK_FIELDS", ["1090uk--key"]],
-    ["sdrmap--is_enabled", "SM_FIELDS", ["sdrmap--user", "sdrmap--key"]],
-    ["ais_feed_aiscatcher--is_enabled", "AISCATCHER_FIELDS", ["aiscatcher_feeder_key"]],
-    ["ais_feed_aisfriends--is_enabled", "AISFRIENDS_FIELDS", ["aisfriends_udp_port"]],
-    ["ais_feed_aishub--is_enabled", "AISHUB_FIELDS", ["aishub_udp_port"]],
-    ["ais_feed_aistrail--is_enabled", "AISTRAIL_FIELDS", ["ais_aistrail_feeder_key"]],
-    ["ais_feed_gangway--is_enabled", "GANGWAY_FIELDS", ["ais_gangway_feeder_key"]],
-    ["ais_feed_boatbeacon--is_enabled", "BOATBEACON_FIELDS", ["ais_boatbeacon_udp_port"]],
-    ["ais_feed_sdrmap--is_enabled", "SDRMAP_FIELDS", ["ais_sdrmap_udp_port"]],
-    ["ais_feed_skydex--is_enabled", "SKYDEX_FIELDS", ["ais_skydex_feeder_key"]],
-    ["ais_feed_sannetwork--is_enabled", "SANNETWORK_FIELDS", ["ais_sannetwork_tcp_port"]],
-    ["ais_feed_shippingexplorer--is_enabled", "SHIPPINGEXPLORER_FIELDS", ["ais_shippingexplorer_udp_port"]],
-    ["ais_feed_arksignal--is_enabled", "ARKSIGNAL_FIELDS", ["ais_arksignal_feeder_key"]],
-    ["ais_feed_aisvesseltracker--is_enabled", "AISVESSELTRACKER_FIELDS", ["ais_aisvesseltracker_udp_port"]],
-    ["ais_feed_telltale--is_enabled", "TELLTALE_FIELDS", ["ais_telltale_udp_port"]],
-    ["ais_feed_vesselfinder--is_enabled", "VESSELFINDER_FIELDS", ["ais_vesselfinder_udp_port"]],
-    ["ais_feed_vesseltracker--is_enabled", "VESSELTRACKER_FIELDS", ["ais_vesseltracker_udp_port"]],
-    ["ais_feed_marinetraffic--is_enabled", "MARINETRAFFIC_FIELDS", ["ais_marinetraffic_udp_port"]],
-    ["ais_feed_myshiptracking--is_enabled", "MYSHIPTRACKING_FIELDS", ["ais_myshiptracking_udp_port"]],
-    ["ais_feed_shipxplorer--is_enabled", "SHIPXPLORER_FIELDS", []],
-    {% for identifier, conf in netconfigs.items() %}
-    ["{{ conf.identifier }}--ultrafeeder--is_enabled", "{{ conf.identifier.upper() }}_ULTRAFEEDER_FIELDS", ["{{ conf.identifier }}--ultrafeeder--uuid"]],
-    {% endfor %}
-  ];
-  for (const ids of box_fields) {
-    // by id, not by selector: aggregator identifiers can contain "." (map.flights)
-    let box = $(document.getElementById(ids[0]));
-    let fields = $(document.getElementById(ids[1]));
-    box.on("click", function () {
-      fields.toggle(box.prop("checked"));
-      for (const input_field of ids[2]) {
-        elem = $(document.getElementById(input_field));
-        if (elem) elem.prop("required", box.prop("checked"));
-      }
-    });
-    fields.toggle(box.prop("checked"));
-  }
-  // ShipXplorer can be fed either with a sharing key and serial number or with a dedicated
-  // UDP port, but not both -- only show and require the fields of the selected method
-  const shipxplorer_methods = {
-    station: ["SHIPXPLORER_STATION_FIELDS", ["ais_shipxplorer_sharing_key", "ais_shipxplorer_serial_number"]],
-    udp: ["SHIPXPLORER_UDP_FIELDS", ["ais_shipxplorer_udp_port"]],
-  };
-  function shipxplorer_update() {
-    let enabled = $(document.getElementById("ais_feed_shipxplorer--is_enabled")).prop("checked");
-    let method = $("input[name='ais_shipxplorer_method']:checked").val();
-    for (const [name, fields] of Object.entries(shipxplorer_methods)) {
-      let active = enabled && name == method;
-      $(document.getElementById(fields[0])).toggle(active);
-      for (const input_field of fields[1]) {
-        // disabled as well as not required: a hidden input is still constraint validated,
-        // so a half typed port of the other method would block Apply with nothing to show
-        // the user. The unused values get cleared by the backend anyway.
-        $(document.getElementById(input_field)).prop("required", active).prop("disabled", !active);
-      }
-    }
-  }
-  // by id, not by selector: see the comment on box_fields above
-  $(document.getElementById("ais_feed_shipxplorer--is_enabled")).on("click", shipxplorer_update);
-  $("input[name='ais_shipxplorer_method']").on("click", shipxplorer_update);
-  shipxplorer_update();
-  // AIS Commons: the port is optional but has a pattern; disable it when hidden so a half-typed
-  // value can't fail pattern validation and block Apply
-  function aiscommons_update() {
-    let enabled = $(document.getElementById("ais_feed_aiscommons--is_enabled")).prop("checked");
-    $(document.getElementById("AISCOMMONS_FIELDS")).toggle(enabled);
-    $(document.getElementById("aiscommons_udp_port")).prop("disabled", !enabled);
-  }
-  $(document.getElementById("ais_feed_aiscommons--is_enabled")).on("click", aiscommons_update);
-  aiscommons_update();
-  // UlsterRadar AIS: like ShipXplorer, the fields are required only while the feed is ticked and
-  // disabled otherwise, so a half typed hidden value can't block Apply
-  function ulsterradar_ais_update() {
-    let enabled = $(document.getElementById("ais_feed_ulsterradar--is_enabled")).prop("checked");
-    $(document.getElementById("ULSTERRADAR_AIS_FIELDS")).toggle(enabled);
-    for (const input_field of ["ais_ulsterradar_station_id", "ais_ulsterradar_feeder_key"]) {
-      $(document.getElementById(input_field)).prop("required", enabled).prop("disabled", !enabled);
-    }
-  }
-  $(document.getElementById("ais_feed_ulsterradar--is_enabled")).on("click", ulsterradar_ais_update);
-  ulsterradar_ais_update();
-  // MastChain: station ID (email) and feeder key are both required when enabled
-  function mastchain_update() {
-    let enabled = $(document.getElementById("ais_feed_mastchain--is_enabled")).prop("checked");
-    $(document.getElementById("MASTCHAIN_FIELDS")).toggle(enabled);
-    for (const input_field of ["ais_mastchain_station_id", "ais_mastchain_feeder_key"]) {
-      $(document.getElementById(input_field)).prop("required", enabled).prop("disabled", !enabled);
-    }
-  }
-  $(document.getElementById("ais_feed_mastchain--is_enabled")).on("click", mastchain_update);
-  mastchain_update();
-  // Pelyr: both station ID and feeder key are required when enabled
-  function pelyr_update() {
-    let enabled = $(document.getElementById("ais_feed_pelyr--is_enabled")).prop("checked");
-    $(document.getElementById("PELYR_FIELDS")).toggle(enabled);
-    for (const input_field of ["ais_pelyr_station_id", "ais_pelyr_feeder_key"]) {
-      $(document.getElementById(input_field)).prop("required", enabled).prop("disabled", !enabled);
-    }
-  }
-  $(document.getElementById("ais_feed_pelyr--is_enabled")).on("click", pelyr_update);
-  pelyr_update();
-  // APRS.fi: both callsign and AIS password are required when enabled
-  function aprsfi_update() {
-    let enabled = $(document.getElementById("ais_feed_aisaprsfi--is_enabled")).prop("checked");
-    $(document.getElementById("APRSFI_FIELDS")).toggle(enabled);
-    for (const input_field of ["ais_aprsfi_station_id", "ais_aprsfi_feeder_key"]) {
-      $(document.getElementById(input_field)).prop("required", enabled).prop("disabled", !enabled);
-    }
-  }
-  $(document.getElementById("ais_feed_aisaprsfi--is_enabled")).on("click", aprsfi_update);
-  aprsfi_update();
+(function () {
+  const form = document.getElementById("aggregators-form");
+  if (!form) return;
 
-  $(document).ready(function () {
-    $(".with-checkbox").each(function () {
-      $(this).on("click", function (ev) {
-        if (ev.target == this) {
-          $(this).find("input").click();
-        }
+  // ---- Declarative toggle -> expandable fields + required/disabled management ----
+  function syncToggle(cb) {
+    const item = cb.closest("[data-agg-item]");
+    if (item) {
+      item.classList.toggle("is-enabled", cb.checked);
+      const statusLabel = item.querySelector("[data-status-label]");
+      if (statusLabel) statusLabel.textContent = cb.checked ? "Enabled" : "Disabled";
+    }
+    const controlsId = cb.getAttribute("data-controls");
+    if (!controlsId) return;
+    const container = document.getElementById(controlsId);
+    if (!container) return;
+
+    container.hidden = !cb.checked;
+    // Skip ShipXplorer subfields here; handled by syncShipXplorer()
+    container.querySelectorAll("input, select, textarea").forEach((el) => {
+      if (el.closest("#SHIPXPLORER_STATION_FIELDS, #SHIPXPLORER_UDP_FIELDS")) return;
+      if (el.dataset.syncGroup) return; // handled by syncSharedCredentials()
+      el.disabled = !cb.checked;
+      if (el.dataset.req === "1") el.required = cb.checked;
+    });
+  }
+
+  // ---- ShipXplorer mutually exclusive feed methods ----
+  function syncShipXplorer() {
+    const master = document.getElementById("ais_feed_shipxplorer--is_enabled");
+    if (!master) return;
+    const enabled = master.checked;
+    const selected = form.querySelector('input[name="ais_shipxplorer_method"]:checked');
+    const method = selected ? selected.value : "";
+    const map = {
+      station: ["SHIPXPLORER_STATION_FIELDS", ["ais_shipxplorer_sharing_key", "ais_shipxplorer_serial_number"]],
+      udp: ["SHIPXPLORER_UDP_FIELDS", ["ais_shipxplorer_udp_port"]],
+    };
+    for (const [name, [boxId, ids]] of Object.entries(map)) {
+      const active = enabled && method === name;
+      const box = document.getElementById(boxId);
+      if (box) box.hidden = !active;
+      ids.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.disabled = !active;
+        el.required = active;
+      });
+    }
+  }
+
+  // ---- Two-way sync for shared credentials (sdrmap ADS-B <-> AIS) ----
+  function syncSharedCredentials() {
+    const adsbCb = document.getElementById("sdrmap--is_enabled");
+    const aisCb = document.getElementById("ais_feed_sdrmap--is_enabled");
+    const adsbUser = document.getElementById("sdrmap--user");
+    const adsbKey = document.getElementById("sdrmap--key");
+    const aisUser = document.getElementById("ais_sdrmap--user");
+    const aisKey = document.getElementById("ais_sdrmap--key");
+    if (!adsbUser || !aisUser) return; // only one section present
+
+    const adsbOn = !!(adsbCb && adsbCb.checked);
+    const aisOn = !!(aisCb && aisCb.checked);
+    const eitherOn = adsbOn || aisOn;
+
+    // Canonical named inputs stay enabled (for form submission) if either feed uses them,
+    // but only required when ADS-B sdrmap itself is enabled so validation focuses the right tab.
+    adsbUser.disabled = !eitherOn;
+    adsbKey.disabled = !eitherOn;
+    adsbUser.required = adsbOn;
+    adsbKey.required = adsbOn;
+
+    aisUser.disabled = !aisOn;
+    aisKey.disabled = !aisOn;
+    aisUser.required = aisOn;
+    aisKey.required = aisOn;
+  }
+
+  document.querySelectorAll('[data-sync-group]').forEach((el) => {
+    el.addEventListener("input", () => {
+      const group = el.dataset.syncGroup;
+      document.querySelectorAll(`[data-sync-group="${group}"]`).forEach((peer) => {
+        if (peer !== el) peer.value = el.value;
       });
     });
   });
 
+  // ---- Quick-select presets (All / Privacy / Individual / None) ----
+  const rAll = document.getElementById("all");
+  const rPrivacy = document.getElementById("privacy");
+  const rIndividual = document.getElementById("individual");
+  const rNone = document.getElementById("none");
+
+  function applyQuickSelect(mode) {
+    document.querySelectorAll("input.account-less").forEach((cb) => {
+      if (mode === "all") cb.checked = true;
+      else if (mode === "privacy") cb.checked = cb.classList.contains("privacy");
+      else if (mode === "none") cb.checked = false;
+      syncToggle(cb);
+    });
+    updateCounts();
+    applyFilters();
+    updateDirtyState();
+  }
+
+  if (rAll) rAll.addEventListener("change", () => { if (rAll.checked) applyQuickSelect("all"); });
+  if (rPrivacy) rPrivacy.addEventListener("change", () => { if (rPrivacy.checked) applyQuickSelect("privacy"); });
+  if (rNone) rNone.addEventListener("change", () => { if (rNone.checked) applyQuickSelect("none"); });
+
+  // ---- Tabs (present only when 2+ sections exist) ----
+  const tabBtns = Array.from(document.querySelectorAll("[data-tab-target]"));
+  const panels = Array.from(document.querySelectorAll(".agg-panel[data-section]"));
+
+  function activateTab(targetId, updateHash = false) {
+    if (!tabBtns.length) return;
+    tabBtns.forEach((btn) => {
+      const active = btn.dataset.tabTarget === targetId;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    panels.forEach((panel) => {
+      panel.hidden = panel.id !== targetId;
+    });
+    if (updateHash && history.replaceState) {
+      const section = targetId.replace("panel-", "");
+      history.replaceState(null, "", "#" + section);
+    }
+    applyFilters();
+  }
+
+  tabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => activateTab(btn.dataset.tabTarget, true));
+  });
+
+  if (tabBtns.length && location.hash) {
+    const requested = "panel-" + location.hash.slice(1);
+    if (document.getElementById(requested)) activateTab(requested, false);
+  }
+
+  // ---- Live search & state filter ----
+  const searchInput = document.getElementById("agg-search");
+  const filterBtns = Array.from(document.querySelectorAll("[data-filter]"));
+  let currentFilter = "all";
+
+  function applyFilters() {
+    const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
+    panels.forEach((panel) => {
+      let visibleInPanel = 0;
+      panel.querySelectorAll("[data-agg-item]").forEach((item) => {
+        const cb = item.querySelector('input[type="checkbox"]');
+        const isEnabled = !!(cb && cb.checked);
+        const acct = item.dataset.account || "none";
+        const text = (item.dataset.search || "") + " " + (item.textContent || "").toLowerCase();
+        let match = true;
+        if (currentFilter === "enabled" && !isEnabled) match = false;
+        else if (currentFilter === "none" && acct !== "none") match = false;
+        else if (currentFilter === "account" && acct !== "account") match = false;
+        if (match && query && !text.includes(query)) match = false;
+        item.classList.toggle("is-filtered-out", !match);
+        if (match) visibleInPanel++;
+      });
+
+      // Hide empty groups while filtering
+      panel.querySelectorAll(".agg-group").forEach((group) => {
+        const container = group.querySelector("[data-filter-container]");
+        if (!container) return;
+        const anyVisible = container.querySelector("[data-agg-item]:not(.is-filtered-out)") !== null;
+        group.classList.toggle("is-filtered-out", !anyVisible);
+      });
+
+      const emptyMsg = panel.querySelector("[data-empty-msg]");
+      if (emptyMsg) {
+        const hasItems = panel.querySelector("[data-agg-item]") !== null;
+        emptyMsg.hidden = !hasItems || visibleInPanel > 0;
+      }
+    });
+  }
+
+  if (searchInput) searchInput.addEventListener("input", applyFilters);
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currentFilter = btn.dataset.filter;
+      filterBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+      applyFilters();
+    });
+  });
+
+  // ---- Live section counters + adsb.lol callout ----
+  function updateCounts() {
+    const specs = [
+      ["adsb", 'input[type="checkbox"][name$="--is_enabled"]:not([name^="feed_acars_"]):not([name^="ais_feed_"]):not([name="mlat_enable--is_enabled"]):not([name="mlat_privacy--is_enabled"])'],
+      ["acars", 'input[type="checkbox"][name^="feed_acars_"]'],
+      ["ais", 'input[type="checkbox"][name^="ais_feed_"]'],
+    ];
+    const labels = { adsb: "ADS-B", acars: "ACARS", ais: "AIS" };
+    let totalEnabled = 0;
+    const summaryParts = [];
+    specs.forEach(([key, sel]) => {
+      const all = Array.from(form.querySelectorAll(sel));
+      if (!all.length) return;
+      const checked = all.filter((cb) => cb.checked).length;
+      totalEnabled += checked;
+      const label = checked + " / " + all.length;
+      const tabBadge = document.getElementById("tab-count-" + key);
+      const headBadge = document.getElementById("head-count-" + key);
+      if (tabBadge) tabBadge.textContent = label;
+      if (headBadge) headBadge.textContent = label;
+      summaryParts.push(labels[key] + " " + checked + "/" + all.length);
+    });
+    const summary = document.getElementById("agg-global-summary");
+    if (summary) {
+      summary.textContent = totalEnabled + " enabled" + (summaryParts.length > 1 ? " · " + summaryParts.join(" · ") : "");
+    }
+    const blurb = document.getElementById("adsblol-blurb");
+    if (blurb) {
+      const adsbLolCb = form.querySelector('input[type="checkbox"][name^="adsblol--"]');
+      blurb.hidden = !!(adsbLolCb && adsbLolCb.checked);
+    }
+  }
+
+  // ---- Dirty-state tracking & Discard ----
+  const saveBar = document.getElementById("agg-save-bar");
+  const dirtyText = document.getElementById("agg-dirty-text");
+  const saveBtn = document.getElementById("agg-save-btn");
+  const discardBtn = document.getElementById("agg-discard-btn");
+
+  const trackedControls = Array.from(form.querySelectorAll('input[type="checkbox"], input[type="radio"], input[type="text"]'));
+  const snapshot = new Map();
+
+  function captureSnapshot() {
+    snapshot.clear();
+    trackedControls.forEach((el) => {
+      if (el.type === "checkbox" || el.type === "radio") {
+        snapshot.set(el, el.checked);
+      } else {
+        snapshot.set(el, el.value);
+      }
+    });
+  }
+
+  function countChanges() {
+    let count = 0;
+    trackedControls.forEach((el) => {
+      // Ignore mirrored inputs so sdrmap edits count once
+      if (el.id === "ais_sdrmap--user" || el.id === "ais_sdrmap--key") return;
+      if (el.id === "none") return;
+      if (el.type === "checkbox" || el.type === "radio") {
+        if (el.checked !== snapshot.get(el)) count++;
+      } else if (el.value !== snapshot.get(el)) {
+        count++;
+      }
+    });
+    return count;
+  }
+
+  function updateDirtyState() {
+    const changes = countChanges();
+    const dirty = changes > 0;
+    saveBar.classList.toggle("is-dirty", dirty);
+    dirtyText.textContent = dirty
+      ? changes + (changes === 1 ? " unsaved change" : " unsaved changes")
+      : "No unsaved changes";
+    saveBtn.disabled = !dirty;
+    discardBtn.disabled = !dirty;
+  }
+
+  discardBtn.addEventListener("click", () => {
+    trackedControls.forEach((el) => {
+      const orig = snapshot.get(el);
+      if (el.type === "checkbox" || el.type === "radio") el.checked = orig;
+      else el.value = orig;
+    });
+    initState();
+  });
+
+  // ---- Reveal hidden tab / filtered item if HTML5 validation fails ----
+  form.addEventListener("invalid", (ev) => {
+    const target = ev.target;
+    const panel = target.closest(".agg-panel[data-section]");
+    if (panel && panel.hidden) {
+      activateTab(panel.id, true);
+    }
+    const item = target.closest("[data-agg-item]");
+    if (item && item.classList.contains("is-filtered-out")) {
+      if (searchInput) searchInput.value = "";
+      currentFilter = "all";
+      filterBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.filter === "all"));
+      applyFilters();
+    }
+  }, true);
+
+  // ---- Wire up checkbox & radio listeners ----
+  form.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+    cb.addEventListener("change", () => {
+      if (cb.dataset.quickManual === "1" && rIndividual) {
+        rIndividual.checked = true;
+      }
+      syncToggle(cb);
+      syncShipXplorer();
+      syncSharedCredentials();
+      updateCounts();
+      applyFilters();
+      updateDirtyState();
+    });
+  });
+
+  form.querySelectorAll('input[name="ais_shipxplorer_method"]').forEach((r) => {
+    r.addEventListener("change", () => {
+      syncShipXplorer();
+      updateDirtyState();
+    });
+  });
+
+  form.querySelectorAll('input[type="text"]').forEach((inp) => {
+    inp.addEventListener("input", updateDirtyState);
+  });
+
+  function initState() {
+    form.querySelectorAll('input[type="checkbox"]').forEach(syncToggle);
+    syncShipXplorer();
+    syncSharedCredentials();
+    updateCounts();
+    applyFilters();
+    updateDirtyState();
+  }
+
+  captureSnapshot();
+  initState();
+})();
 </script>
 {% endblock %}

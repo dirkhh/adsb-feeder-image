@@ -15,9 +15,12 @@
 {% endif %}
 {% set num_micro_sites = (ns.site_indices | length) %}
 {% if not widget_mode %}
-<h1 class="mt-3 text-center text-danger">
-  {% block title %}{% if env_value_by_tag('aggregator_choice') != 'nonadsb' %}ADS-B{% else %}SDR{% endif %} Feeder Homepage for {{ list_value_by_tag("site_name", 0) }}{% endblock %}
-</h1>
+<header class="ui-page-header">
+  <div>
+    <p class="ui-eyebrow"><span class="ui-eyebrow-dot"></span>{% if env_value_by_tag('aggregator_choice') != 'nonadsb' %}ADS-B Feeder{% else %}SDR Feeder{% endif %}</p>
+    <h1 class="ui-page-title">{% block title %}Homepage{% endblock %}{% if list_value_by_tag("site_name", 0) %}<span class="ui-site-pill">{{ list_value_by_tag("site_name", 0) }}</span>{% endif %}</h1>
+  </div>
+</header>
   <div>
     {% with messages = get_flashed_messages() %}
     {% if messages %}
@@ -186,7 +189,7 @@
               {% for idx in ns.site_indices %}
               <td class="text-center">
                 {% if status[idx] != "" and list_is_enabled(agg, idx) %}<a
-                   href="{{ status[idx] }}">&#x1f517;</a>{% endif %}
+                   href="{{ status[idx] }}" title="Open status page" aria-label="Open {{ name }} status page"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px;" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>{% endif %}
               </td>
               {% endfor %}
             </tr>

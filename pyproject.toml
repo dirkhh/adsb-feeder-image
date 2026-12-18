@@ -73,6 +73,7 @@ dev = [
     "mccabe>=0.7.0",
     "mypy>=1.14.1",
     "mypy-extensions>=1.1.0",
+    "playwright>=1.60.0",
     "pycodestyle>=2.9.1",
     "pyflakes>=2.5.0",
     "pytest>=8.3.5",

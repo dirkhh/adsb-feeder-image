@@ -1,5 +1,6 @@
 Changes since v3.0.16
 =======
+- UI redesign of the data sharing page
 - UI cleanup: small fix to button sizes and color contrast
 - update (almost) all the containers
 - aggregators: add Squawk

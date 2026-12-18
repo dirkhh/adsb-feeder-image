@@ -1,7 +1,12 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<h1>{% block title %} Shutting down the ADS-B Feeder system {% endblock %}</h1>
+<header class="ui-page-header">
+  <div>
+    <p class="ui-eyebrow"><span class="ui-eyebrow-dot"></span>System</p>
+    <h1 class="ui-page-title">{% block title %}Shutting down ADS-B Feeder{% endblock %}</h1>
+  </div>
+</header>
 <div>
   Not all SBCs will be able to turn off, so please wait for about 30 seconds and if necessary just pull the power.
 </div>

@@ -2,7 +2,12 @@
 {% set active_page = "setup" %}
 
 {% block content %}
-<h1 class="mt-3 text-center text-danger">{% block title %} Basic Setup {% endblock %}</h1>
+<header class="ui-page-header">
+  <div>
+    <p class="ui-eyebrow"><span class="ui-eyebrow-dot"></span>Setup</p>
+    <h1 class="ui-page-title">{% block title %}Basic Setup{% endblock %}</h1>
+  </div>
+</header>
 <div class="alert alert-danger" role="alert" {% if env_value_by_tag('dns_state') %} style="display: none;" {% endif %}>
   The feeder cannot resolve DNS queries. This will most likely prevent it from working at all.
 </div>
@@ -25,7 +30,7 @@
     <a class="btn btn-secondary" href="{{  url_for('restore') }}">restore previous backup</a>
   </span>
 </p>
-<form method="post" onsubmit="show_spinner(); return true;" action="{{ url_for('setup') }}">
+<form method="post" id="setup-form" onsubmit="show_spinner(); return true;" action="{{ url_for('setup') }}">
   <div class="row align-items-center mb-1">
     <span class="col-md">
       <label for="site_name">Station Name (shows up on public maps if enabled later)</label>
@@ -66,128 +71,156 @@
     </span>
   </div>
   <div class="row align-items-center mb-1">
-    <span class="col-md">
-      <label for="tz">Timezone</label>
-      <button class="btn btn-secondary"
+    <span class="col-md d-flex align-items-center gap-3">
+      <label for="tz" class="mb-0">Timezone</label>
+      <button class="btn btn-secondary btn-sm"
               onclick="updateTimezone(); return false; // return false inhibits the form to be submitted">update
         timezone</button>
     </span>
     <span class="col-md">
       <input type="text" name="tz" id="tz" required
              placeholder="populate from the browser timezone by clicking the 'update timezone' button"
-             class="form-control mt-2" value="{{ list_value_by_tag('tz', 0) }}" />
+             class="form-control" value="{{ list_value_by_tag('tz', 0) }}" />
     </span>
   </div>
   <div class="mt-3">
     Closest airport suggestion: <span id="airport"></span>
   </div>
-  <div class="mt-3">
-    <h4>What data do you want to track?</h4>
-    <div>Simply click the button for each data type you want to track -- you can always change this later.</div>
-    <div class="row">
-      <div class="col-12 col-md-6 col-lg-4 mt-2">
-        <button type="button" class="btn btn-primary w-100 with-checkbox" id="adsb_button" data-mdb-ripple-init><input type="checkbox" class="me-2" name="is_adsb_feeder" id="is_adsb_feeder"
-               {% if env_value_by_tag("is_adsb_feeder") %} checked {% endif %}> ADS-B</button>
-        <div class="row inner w-100 d-none mx-2">
-          Select the type of feeder (explanations below):
-          <label class="form-check-label" for="adsb_integrated"><input type="radio" name="aggregator_choice" id="adsb_integrated" value="individual" class="me-2"
-                 {% if env_value_by_tag("aggregator_choice")  == "integrated" or env_value_by_tag("aggregator_choice") == "all" or env_value_by_tag("aggregator_choice") == "privacy" or env_value_by_tag("aggregator_choice") == "individual" %} checked {% endif %}> Default (integrated)</label>
-          <label class="form-check-label" for="adsb_micro"><input type="radio" name="aggregator_choice" id="adsb_micro" value="micro" class="me-2"
-                 {% if env_value_by_tag("aggregator_choice")=="micro" %} checked {% endif %}> Micro</label>
-          <label class="form-check-label" for="adsb_nano"><input type="radio" name="aggregator_choice" id="adsb_nano" value="nano" class="me-2"
-                 {% if env_value_by_tag("aggregator_choice")=="nano" %} checked {% endif %}> Nano</label>
-          <label class="form-check-label" for="adsb_stage2"><input type="radio" name="aggregator_choice" id="adsb_stage2" value="stage2" class="me-2"
-                 {% if env_value_by_tag("aggregator_choice")=="stage2" %} checked {% endif %}> Stage 2</label>
-        </div>
-      </div>
-      <div class="col-12 col-md-6 col-lg-4 mt-2">
-        <button type="button" class="btn btn-primary w-100 with-checkbox" data-mdb-ripple-init><input type="checkbox" class="me-2" name="is_acars_feeder"
-               {% if is_enabled('is_acars_feeder') %} checked {% endif %}> ACARS / VDL2</button>
-        <div class="row inner w-100 d-none mx-2 mt-1 d-flex">
+  <div class="mt-4">
+    <h4 class="mb-1">What data do you want to track?</h4>
+    <p class="text-muted small mb-3">Toggle each data type you want to track — you can always change this later.</p>
+    <div class="ui-toggle-grid">
+      <div class="ui-toggle-card{% if env_value_by_tag('is_adsb_feeder') %} is-enabled{% endif %}" data-toggle-card>
+        <div class="ui-toggle-card-head">
           <div>
-            <label class="form-check-label" for="acarsdec"><input type="checkbox" class="me-2" name="acarsdec" {% if is_enabled('acarsdec') %} checked {% endif %}
-              >{% if env_value_by_tag('acars_feed_id') != "" %}{{ env_value_by_tag('acars_feed_id') }}
-              {% else %}<span class="initials_class"></span>-<span class="airport_icao"></span>-ACARS{% endif %}</label><br>
-            <label class="form-check-label" for="acarsdec2"><input type="checkbox" class="me-2" name="acarsdec2" {% if is_enabled('acarsdec2') %} checked {% endif %}
-              >{% if env_value_by_tag('acars_2_feed_id') != "" %}{{ env_value_by_tag('acars_2_feed_id') }}
-              {% else %}<span class="initials_class"></span>-<span class="airport_icao"></span>-ACARS2{% endif %}</label><br>
-            <label class="form-check-label" for="dumpvdl2"><input type="checkbox" class="me-2" name="dumpvdl2" {% if is_enabled('dumpvdl2') %} checked {% endif %}
-              >{% if env_value_by_tag('vdl2_feed_id') != "" %}{{ env_value_by_tag('vdl2_feed_id') }}
-              {% else %}<span class="initials_class"></span>-<span class="airport_icao"></span>-VDL2{% endif %}</label>
+            <label class="ui-toggle-card-title" for="is_adsb_feeder">ADS-B</label>
+            <p class="ui-toggle-card-sub">1090 / 978 MHz aircraft tracking</p>
           </div>
+          <label class="ui-switch">
+            <input type="checkbox" role="switch" class="data-type-toggle" name="is_adsb_feeder" id="is_adsb_feeder"
+                   {% if env_value_by_tag("is_adsb_feeder") %}checked{% endif %}>
+          </label>
+        </div>
+        <div class="ui-toggle-card-body inner{% if not env_value_by_tag('is_adsb_feeder') %} d-none{% endif %}">
+          <div class="ui-toggle-card-hint">Select the type of feeder (explanations below):</div>
+          <label class="ui-option" for="adsb_integrated"><input type="radio" name="aggregator_choice" id="adsb_integrated" value="individual"
+                 {% if env_value_by_tag("aggregator_choice") == "integrated" or env_value_by_tag("aggregator_choice") == "all" or env_value_by_tag("aggregator_choice") == "privacy" or env_value_by_tag("aggregator_choice") == "individual" %}checked{% endif %}> Default (integrated)</label>
+          <label class="ui-option" for="adsb_micro"><input type="radio" name="aggregator_choice" id="adsb_micro" value="micro"
+                 {% if env_value_by_tag("aggregator_choice")=="micro" %}checked{% endif %}> Micro</label>
+          <label class="ui-option" for="adsb_nano"><input type="radio" name="aggregator_choice" id="adsb_nano" value="nano"
+                 {% if env_value_by_tag("aggregator_choice")=="nano" %}checked{% endif %}> Nano</label>
+          <label class="ui-option" for="adsb_stage2"><input type="radio" name="aggregator_choice" id="adsb_stage2" value="stage2"
+                 {% if env_value_by_tag("aggregator_choice")=="stage2" %}checked{% endif %}> Stage 2</label>
         </div>
       </div>
-      <div class="col-12 col-md-6 col-lg-4 mt-2">
-        <button type="button" class="btn btn-primary w-100 with-checkbox" data-mdb-ripple-init><input type="checkbox" class="me-2" name="is_hfdl_feeder"
-               {% if is_enabled('is_hfdl_feeder') %} checked {% endif %}> HFDL</button>
-        <div class="row inner w-100 d-none mx-2 mt-1 d-flex">
+
+      <div class="ui-toggle-card{% if is_enabled('is_acars_feeder') %} is-enabled{% endif %}" data-toggle-card data-nonadsb>
+        <div class="ui-toggle-card-head">
           <div>
-            <label class="form-check-label" for="dumphfdl"><input type="checkbox" class="me-2" name="dumphfdl"
-                     {% if is_enabled('dumphfdl') %} checked {% endif %}
-                     >{% if env_value_by_tag('hfdl_feed_id') != "" %}{{ env_value_by_tag('hfdl_feed_id') }}
-                    {% else %}<span class="initials_class"></span>-<span class="airport_icao"></span>-HFDL (SDR){% endif %}</label>
-            <label class="form-check-label" for="hfdlobserver"><input type="checkbox" class="me-2" name="hfdlobserver"
-                     {% if is_enabled('hfdlobserver') %} checked {% endif %}
-                     >{% if env_value_by_tag('hfdlobserver_feed_id') != "" %}{{ env_value_by_tag('hfdlobserver_feed_id') }}
-                    {% else %}<span class="initials_class"></span>-<span class="airport_icao"></span>-HFDL (WEB-888){% endif %}</label>
+            <label class="ui-toggle-card-title" for="is_acars_feeder">ACARS / VDL2</label>
+            <p class="ui-toggle-card-sub">Aircraft VHF datalink messages</p>
           </div>
+          <label class="ui-switch">
+            <input type="checkbox" role="switch" class="data-type-toggle" name="is_acars_feeder" id="is_acars_feeder"
+                   {% if is_enabled('is_acars_feeder') %}checked{% endif %}>
+          </label>
+        </div>
+        <div class="ui-toggle-card-body inner{% if not is_enabled('is_acars_feeder') %} d-none{% endif %}">
+          <label class="ui-option" for="acarsdec"><input type="checkbox" id="acarsdec" name="acarsdec" {% if is_enabled('acarsdec') %}checked{% endif %}>
+            <span>{% if env_value_by_tag('acars_feed_id') != "" %}{{ env_value_by_tag('acars_feed_id') }}{% else %}<span class="initials_class"></span>-<span class="airport_icao"></span>-ACARS{% endif %}</span></label>
+          <label class="ui-option" for="acarsdec2"><input type="checkbox" id="acarsdec2" name="acarsdec2" {% if is_enabled('acarsdec2') %}checked{% endif %}>
+            <span>{% if env_value_by_tag('acars_2_feed_id') != "" %}{{ env_value_by_tag('acars_2_feed_id') }}{% else %}<span class="initials_class"></span>-<span class="airport_icao"></span>-ACARS2{% endif %}</span></label>
+          <label class="ui-option" for="dumpvdl2"><input type="checkbox" id="dumpvdl2" name="dumpvdl2" {% if is_enabled('dumpvdl2') %}checked{% endif %}>
+            <span>{% if env_value_by_tag('vdl2_feed_id') != "" %}{{ env_value_by_tag('vdl2_feed_id') }}{% else %}<span class="initials_class"></span>-<span class="airport_icao"></span>-VDL2{% endif %}</span></label>
         </div>
       </div>
-      <div class="col-12 col-md-6 col-lg-4 mt-2">
-        <button type="button" class="btn btn-primary w-100 with-checkbox" data-mdb-ripple-init><input type="checkbox" class="me-2" name="is_ais_feeder"
-               {% if is_enabled('is_ais_feeder') %} checked {% endif %}> AIS</button>
-        <div class="row inner w-100 d-none mx-2 mt-1 d-flex">
+
+      <div class="ui-toggle-card{% if is_enabled('is_hfdl_feeder') %} is-enabled{% endif %}" data-toggle-card data-nonadsb>
+        <div class="ui-toggle-card-head">
           <div>
-            <label class="form-check-label">{% if env_value_by_tag('ais_station_name') != "" %}{{ env_value_by_tag('ais_station_name') }}
-            {% else %}<span class="initials_class"></span>-<span class="airport_icao"></span>-AIS{% endif %}
+            <label class="ui-toggle-card-title" for="is_hfdl_feeder">HFDL</label>
+            <p class="ui-toggle-card-sub">HF aircraft datalink messages</p>
           </div>
+          <label class="ui-switch">
+            <input type="checkbox" role="switch" class="data-type-toggle" name="is_hfdl_feeder" id="is_hfdl_feeder"
+                   {% if is_enabled('is_hfdl_feeder') %}checked{% endif %}>
+          </label>
+        </div>
+        <div class="ui-toggle-card-body inner{% if not is_enabled('is_hfdl_feeder') %} d-none{% endif %}">
+          <label class="ui-option" for="dumphfdl"><input type="checkbox" id="dumphfdl" name="dumphfdl" {% if is_enabled('dumphfdl') %}checked{% endif %}>
+            <span>{% if env_value_by_tag('hfdl_feed_id') != "" %}{{ env_value_by_tag('hfdl_feed_id') }}{% else %}<span class="initials_class"></span>-<span class="airport_icao"></span>-HFDL (SDR){% endif %}</span></label>
+          <label class="ui-option" for="hfdlobserver"><input type="checkbox" id="hfdlobserver" name="hfdlobserver" {% if is_enabled('hfdlobserver') %}checked{% endif %}>
+            <span>{% if env_value_by_tag('hfdlobserver_feed_id') != "" %}{{ env_value_by_tag('hfdlobserver_feed_id') }}{% else %}<span class="initials_class"></span>-<span class="airport_icao"></span>-HFDL (WEB-888){% endif %}</span></label>
         </div>
       </div>
-      <div class="col-12 col-md-6 col-lg-4 mt-2">
-        <button type="button" class="btn btn-primary w-100 with-checkbox" data-mdb-ripple-init><input type="checkbox" class="me-2" name="is_sonde_feeder"
-               {% if is_enabled('is_sonde_feeder') %} checked {% endif %}> SONDE</button>
+
+      <div class="ui-toggle-card{% if is_enabled('is_ais_feeder') %} is-enabled{% endif %}" data-toggle-card data-nonadsb>
+        <div class="ui-toggle-card-head">
+          <div>
+            <label class="ui-toggle-card-title" for="is_ais_feeder">AIS</label>
+            <p class="ui-toggle-card-sub">Maritime vessel tracking</p>
+          </div>
+          <label class="ui-switch">
+            <input type="checkbox" role="switch" class="data-type-toggle" name="is_ais_feeder" id="is_ais_feeder"
+                   {% if is_enabled('is_ais_feeder') %}checked{% endif %}>
+          </label>
+        </div>
+        <div class="ui-toggle-card-body inner{% if not is_enabled('is_ais_feeder') %} d-none{% endif %}">
+          <span class="ui-toggle-card-hint">Station ID</span>
+          <span>{% if env_value_by_tag('ais_station_name') != "" %}{{ env_value_by_tag('ais_station_name') }}{% else %}<span class="initials_class"></span>-<span class="airport_icao"></span>-AIS{% endif %}</span>
+        </div>
       </div>
-      <div class="col-12 col-md-6 col-lg-4 mt-2 d-none" id="initials_div">
-        <label class="form-check-label" for="initials">Initials for non-ADS-B station names:
-          <input type="text" class="initials_class" name="initials" id="initials" style="width: 6em;" placeholder="initials"
-                  value="{{ list_value_by_tag('initials', 0) }}" oninput="propagateInitials(this);" data-1p-ignore />
-        </label>
+
+      <div class="ui-toggle-card{% if is_enabled('is_sonde_feeder') %} is-enabled{% endif %}" data-toggle-card data-nonadsb>
+        <div class="ui-toggle-card-head">
+          <div>
+            <label class="ui-toggle-card-title" for="is_sonde_feeder">SONDE</label>
+            <p class="ui-toggle-card-sub">Weather balloon radiosondes</p>
+          </div>
+          <label class="ui-switch">
+            <input type="checkbox" role="switch" class="data-type-toggle" name="is_sonde_feeder" id="is_sonde_feeder"
+                   {% if is_enabled('is_sonde_feeder') %}checked{% endif %}>
+          </label>
+        </div>
       </div>
     </div>
+
+    <div class="ui-initials-bar d-none" id="initials_div">
+      <label for="initials">Initials for non-ADS-B station names</label>
+      <input type="text" class="form-control initials_class" name="initials" id="initials" style="width: 7em;" placeholder="initials"
+             value="{{ list_value_by_tag('initials', 0) }}" oninput="propagateInitials(this);" data-1p-ignore />
+    </div>
   </div>
-  <br>
-  <div>
-    <button type="submit" name="submit" value="go" class="btn btn-primary btn-rounded btn-block btn-lg p-4 mb-3">Apply</button>
+  <div class="ui-save-bar" id="setup-save-bar">
+    <div class="ui-dirty-status">
+      <span class="ui-dirty-dot" aria-hidden="true"></span>
+      <span id="setup-dirty-text">No unsaved changes</span>
+    </div>
+    <div class="ui-save-actions">
+      <button type="button" class="btn btn-secondary btn-sm" id="setup-discard-btn" disabled>Discard</button>
+      <button type="submit" name="submit" value="go" class="btn btn-primary">Apply</button>
+    </div>
   </div>
   <p>{{ message }}</p>
 </form>
-<div id="explain-adsb" class="{% if not env_value_by_tag("is_adsb_feeder") %} d-none {% endif %} mt-4 small">
-  <h5>Explanation of the ADS-B feeder types</h5>
-  <div id="explain-integrated">
-    <strong>Integrated Feeder:</strong> This is the default option that most users will want. Collect data using attached SDRs and send to one or more aggregators.
+<div id="explain-adsb" class="{% if not env_value_by_tag("is_adsb_feeder") %} d-none {% endif %} mt-3">
+  <h5 class="mb-2">Explanation of the ADS-B feeder types</h5>
+  <div class="ui-explain-grid">
+    <div class="ui-explain-item" id="explain-integrated">
+      <strong>Integrated Feeder:</strong> This is the default option that most users will want. Collect data using attached SDRs and send to one or more aggregators.
+    </div>
+    <div class="ui-explain-item" id="explain-micro">
+      <strong>Micro Feeder:</strong> Collect data using attached SDRs and otherwise minimize memory use and disable local features. Designed to work with a second stage image that uses this feeder as its input and creates the map, feeds the aggregators, etc.
+    </div>
+    <div class="ui-explain-item" id="explain-nano">
+      <strong>Nano Feeder:</strong> Collect data using attached SDRs and otherwise minimize memory use even more and disable most local features, including the graphs running on the nano feeder. Designed to work with a second stage image that uses this feeder as its input and creates the map, feeds the aggregators, etc. Compared to the micro feeder option this is additionally optimized to reduce disk IO.
+    </div>
+    <div class="ui-explain-item" id="explain-stage2">
+      <strong>Stage 2:</strong> Designed to connect to one or more micro feeder(s). You can select for each of them individually which aggregators you want to feed, and you get a combined map of all the planes that the micro feeder(s) see.
+      {% if mem < 1800000 %}<div class="text-warning mt-1">WARNING: Stage 2 setup with only {{ (mem / 1024) | int }} MB of memory (400 to 600MB per microsite recommended)</div>{% endif %}
+    </div>
   </div>
-  <div id="explain-micro">
-    <strong>Micro Feeder:</strong> Collect data using attached SDRs and otherwise
-    minimize memory use and disable local features.
-    Designed to work with a second stage image that uses this
-    feeder as its input and creates the map, feeds the aggregators, etc.
-  </div>
-  <div id="explain-nano">
-    <strong>Nano Feeder:</strong> Collect data using attached SDRs and otherwise
-    minimize memory use even more and disable most local features, including the graphs running on the nano feeder.
-    Designed to work with a second stage image that uses this feeder as its input and creates the map, feeds
-    the aggregators, etc. Compared to the micro feeder option this is additionally optimized to reduce disk IO.
-  </div>
-  <div id="explain-stage2">
-    <strong>Stage 2:</strong>
-    Designed to connect to one or more micro feeder(s).
-    You can select for each of them individually which aggregators you want to feed, and you get a combined map of all
-    the planes that the micro feeder(s) see.
-    <br>
-    {% if mem < 1800000 %} WARNING: Stage 2 setup with only {{ (mem / 1024) | int }} MB of memory
-    (400 to 600MB per microsite recommended){% endif %}
-  </div>
-          </div>
+</div>
 
 <script>
   $("#lat").on("blur", async function () {
@@ -232,23 +265,23 @@
     }
   }
 
-  // for all buttons with class 'with-checkbox' toggle the checkbox when button is clicked
-  $(".with-checkbox").each(function () {
-    $(this).parent().find(".inner").toggleClass("d-none", !$(this).find("input").prop("checked"));
-    if ($(this).prop("id") != "adsb_button" && $(this).find("input").prop("checked")) {
-      $("#initials_div").removeClass("d-none");
-    }
-    $(this).on("click", function (ev) {
-      if (ev.target == this) {
-        // $(this).find("input").prop("checked", !$(this).find("input").prop("checked"));
-        $(this).find("input").trigger("click");
-      }
-      $(this).parent().find(".inner").toggleClass("d-none", !$(this).find("input").prop("checked"));
-      if ($(this).prop("id") != "adsb_button" && $(this).find("input").prop("checked")) {
-        $("#initials_div").removeClass("d-none");
+  function syncDataTypeCards() {
+    let anyNonAdsb = false;
+    document.querySelectorAll("[data-toggle-card]").forEach((card) => {
+      const cb = card.querySelector(".data-type-toggle");
+      if (!cb) return;
+      card.classList.toggle("is-enabled", cb.checked);
+      const body = card.querySelector(".inner");
+      if (body) body.classList.toggle("d-none", !cb.checked);
+      if (card.hasAttribute("data-nonadsb") && cb.checked) {
+        anyNonAdsb = true;
       }
     });
-  });
+    $("#initials_div").toggleClass("d-none", !anyNonAdsb);
+  }
+
+  $(".data-type-toggle").on("change", syncDataTypeCards);
+  syncDataTypeCards();
   $("#is_adsb_feeder").on("click", function () {
     $("#explain-adsb").toggleClass("d-none", !$(this).prop("checked"));
     if ($(this).prop("checked")) {
@@ -292,6 +325,8 @@
   }
   function updateTimezone() {
     $("#tz").val(browserTZ());
+    const tzEl = document.getElementById("tz");
+    if (tzEl) tzEl.dispatchEvent(new Event("input"));
   }
   // set timezone field to browser tz on load if not set already
   if (!$("#tz").val()) {
@@ -307,6 +342,37 @@
   $(document).ready(function () {
     $('.initials_class').each(function () { $(this).text($("#initials").val()); });
     fixAlt();
+
+    const setupForm = document.getElementById("setup-form");
+    const setupBar = document.getElementById("setup-save-bar");
+    const setupText = document.getElementById("setup-dirty-text");
+    const setupDiscard = document.getElementById("setup-discard-btn");
+    if (setupForm && setupBar && setupText && setupDiscard) {
+      const controls = Array.from(setupForm.querySelectorAll('input[type="checkbox"], input[type="radio"], input[type="text"]'));
+      const snap = new Map(controls.map((el) => [el, (el.type === "checkbox" || el.type === "radio") ? el.checked : el.value]));
+      function syncSetupDirty() {
+        let count = 0;
+        controls.forEach((el) => {
+          const cur = (el.type === "checkbox" || el.type === "radio") ? el.checked : el.value;
+          if (cur !== snap.get(el)) count++;
+        });
+        setupBar.classList.toggle("is-dirty", count > 0);
+        setupText.textContent = count > 0 ? count + (count === 1 ? " unsaved change" : " unsaved changes") : "No unsaved changes";
+        setupDiscard.disabled = count === 0;
+      }
+      controls.forEach((el) => {
+        el.addEventListener((el.type === "checkbox" || el.type === "radio") ? "change" : "input", syncSetupDirty);
+      });
+      setupDiscard.addEventListener("click", () => {
+        controls.forEach((el) => {
+          if (el.type === "checkbox" || el.type === "radio") el.checked = snap.get(el);
+          else el.value = snap.get(el);
+        });
+        syncDataTypeCards();
+        $("#explain-adsb").toggleClass("d-none", !$("#is_adsb_feeder").prop("checked"));
+        syncSetupDirty();
+      });
+    }
   });
 </script>
 {% endblock %}

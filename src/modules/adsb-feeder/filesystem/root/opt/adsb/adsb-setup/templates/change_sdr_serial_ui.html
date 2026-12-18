@@ -2,7 +2,12 @@
 {% set active_page = "change_sdr_serial_ui" %}
 
 {% block content %}
-<h1 class="mt-3 text-center text-danger">{% block title %} Change RTLSDR serial number {% endblock %}</h1>
+<header class="ui-page-header">
+  <div>
+    <p class="ui-eyebrow"><span class="ui-eyebrow-dot"></span>Setup</p>
+    <h1 class="ui-page-title">{% block title %}Change RTLSDR serial number{% endblock %}</h1>
+  </div>
+</header>
 <div>
   {% with messages = get_flashed_messages() %}
   {% if messages %}

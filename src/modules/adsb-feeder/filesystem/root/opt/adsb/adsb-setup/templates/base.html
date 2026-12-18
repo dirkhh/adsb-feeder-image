@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+{% set ui_brand = 'sdr' if env_value_by_tag('aggregator_choice') == 'nonadsb' else 'adsb' %}
 {% if env_value_by_tag("css_theme") == 'light' %}
-<html lang="en" data-mdb-theme="light">
+<html lang="en" data-mdb-theme="light" data-brand="{{ ui_brand }}">
 {% elif env_value_by_tag("css_theme") == 'dark' %}
-<html lang="en" data-mdb-theme="dark">
+<html lang="en" data-mdb-theme="dark" data-brand="{{ ui_brand }}">
 {% else %}
-<html lang="en" data-mdb-theme="auto">
+<html lang="en" data-mdb-theme="auto" data-brand="{{ ui_brand }}">
 {% endif %}
 <!-- import "mdb-ui-kit" -->
 
@@ -80,7 +81,7 @@
     <button class="navbar-toggler" type="button" data-mdb-toggle="collapse" data-mdb-target="#navbarNav"
             aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
       <svg viewBox="-5 0 10 8" width="1.5em">
-        <line y2="8" stroke="#000" stroke-width="8" stroke-dasharray="1.6 1.4"></line>
+        <line y2="8" stroke="currentColor" stroke-width="8" stroke-dasharray="1.6 1.4"></line>
       </svg>
     </button>
     <div class="collapse navbar-collapse justify-content-end" style="flex-grow: 0" id="navbarNav">
@@ -108,7 +109,7 @@
         {% endif %}
         <!-- Maps -->
         <li class="nav-item dropdown {% if not is_enabled('base_config') %}d-none{% endif %}">
-          <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMaps" role="button"
+          <a class="nav-link dropdown-toggle{% if active_page == 'visualization' %} is-active{% endif %}" href="#" id="navbarDropdownMaps" role="button"
               data-mdb-toggle="dropdown" aria-expanded="false">Maps</a>
           <ul class="dropdown-menu" aria-labelledby="navbarDropdownMaps">
             <li><a id="live_traffic" class="dropdown-item" href="/map/{{ env_value_by_tag('tar1090_query_params') }}">Live Traffic</a>
@@ -120,53 +121,53 @@
             {% if env_value_by_tag("aggregator_choice") != 'nano' and env_value_by_tag("aggregator_choice") != 'nonadsb' %}
             <li><a id="replay" class="dropdown-item" href="/map/?replay">Replay</a></li>
             {% endif %}
-            <li><a id="options" class="dropdown-item" href="/visualization">Options</a></li>
+            <li><a id="options" class="dropdown-item{% if active_page == 'visualization' %} is-active{% endif %}" href="/visualization">Options</a></li>
             {% if is_enabled('acarshub') %}
             <li><a class="dropdown-item" href="/acarshub">ACARS Hub</a></li>
             {% endif %}
             {% if is_enabled('run_shipfeeder') %}
-            <a class="dropdown-item" href="/aiscatcher">AIS Catcher</a>
+            <li><a class="dropdown-item" href="/aiscatcher">AIS Catcher</a></li>
             {% endif %}
           </ul>
         </li>
         <!-- Data Sharing -->
         {% if not is_enabled('stage2') %}
         <li class="nav-item"><a
-              class="nav-link" id="data_sharing_link"
+              class="nav-link{% if active_page == 'aggregators' %} is-active{% endif %}" id="data_sharing_link"
               {% if (not is_enabled('base_config') or env_value_by_tag('aggregator_choice') in ['micro', 'nano']) and not is_enabled('shipfeeder') and not is_enabled('acarshub') %}style="display: none;"{% endif %}
               href="/aggregators">Data Sharing</a>
         </li>
         {% else %}
         <li id="data_sharing_current" class="nav-item">
-          <a class="nav-link" href="#" id="data_sharing_current_link">Data Sharing</a>
+          <a class="nav-link{% if active_page == 'aggregators' %} is-active{% endif %}" href="#" id="data_sharing_current_link">Data Sharing</a>
         </li>
         {% endif %}
         <!-- Setup -->
         <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownSetup" role="button"
+          <a class="nav-link dropdown-toggle{% if active_page in ['setup', 'stage2', 'sdr_setup', 'change_sdr_serial_ui', 'advanced', 'expert'] %} is-active{% endif %}" href="#" id="navbarDropdownSetup" role="button"
               data-mdb-toggle="dropdown" aria-expanded="false">Setup</a>
           <ul class="dropdown-menu" aria-labelledby="navbarDropdownSetup">
-            <li><a class="dropdown-item" href="/setup">{% if is_enabled('stage2') %}Stage
+            <li><a class="dropdown-item{% if active_page in ['setup', 'stage2'] %} is-active{% endif %}" href="/setup">{% if is_enabled('stage2') %}Stage
                 2{% else %}Basic{% endif %}</a></li>
-            <li><a class="dropdown-item {% if not is_enabled('base_config') %}d-none{% endif %}"
+            <li><a class="dropdown-item{% if active_page in ['sdr_setup', 'change_sdr_serial_ui'] %} is-active{% endif %} {% if not is_enabled('base_config') %}d-none{% endif %}"
                   href="/sdr_setup">SDR</a></li>
-            <li><a class="dropdown-item {% if not is_enabled('base_config') %}d-none{% endif %}"
+            <li><a class="dropdown-item{% if active_page == 'advanced' %} is-active{% endif %} {% if not is_enabled('base_config') %}d-none{% endif %}"
                   href="/advanced">Advanced</a></li>
-            <li><a class="dropdown-item {% if not is_enabled('base_config') %}d-none{% endif %}"
+            <li><a class="dropdown-item{% if active_page == 'expert' %} is-active{% endif %} {% if not is_enabled('base_config') %}d-none{% endif %}"
                   href="/expert">Expert</a></li>
           </ul>
         </li>
         <!-- System -->
         <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownLogs" role="button"
+          <a class="nav-link dropdown-toggle{% if active_page in ['info', 'support', 'systemmgmt', 'backup', 'restore'] %} is-active{% endif %}" href="#" id="navbarDropdownLogs" role="button"
               data-mdb-toggle="dropdown" aria-expanded="false">System</a>
           <ul class="dropdown-menu" aria-labelledby="navbarDropdownLogs">
             <li><a class="dropdown-item" href="/logs/">Logs</a></li>
-            <li><a class="dropdown-item" href="/info">Support Info</a></li>
-            <li><a class="dropdown-item" href="/support">Share Diagnostics</a></li>
-            <li><a class="dropdown-item" href="/systemmgmt">Management</a></li>
-            <li><a class="dropdown-item" href="/backup">Backup</a></li>
-            <li><a class="dropdown-item" href="/restore">Restore</a></li>
+            <li><a class="dropdown-item{% if active_page == 'info' %} is-active{% endif %}" href="/info">Support Info</a></li>
+            <li><a class="dropdown-item{% if active_page == 'support' %} is-active{% endif %}" href="/support">Share Diagnostics</a></li>
+            <li><a class="dropdown-item{% if active_page == 'systemmgmt' %} is-active{% endif %}" href="/systemmgmt">Management</a></li>
+            <li><a class="dropdown-item{% if active_page == 'backup' %} is-active{% endif %}" href="/backup">Backup</a></li>
+            <li><a class="dropdown-item{% if active_page == 'restore' %} is-active{% endif %}" href="/restore">Restore</a></li>
             {% if env_value_by_tag("aggregator_choice") != 'nano' and env_value_by_tag("aggregator_choice") != 'nonadsb' %}
             <li><a class="dropdown-item" href="/stats/">{%if is_enabled('stage2')%}Combined {%endif%}Stats</a></li>
             {% if is_enabled('stage2') %}
@@ -832,7 +833,7 @@
 
     {% block content %}{% endblock %}
     {% if not widget_mode %}
-    <footer class="mt-5 py-4 border-top">
+    <footer class="ui-footer mt-5 py-4 border-top">
       <div class="container px-0">
         <div class="mb-3">
           <div class="d-flex align-items-center mb-2">

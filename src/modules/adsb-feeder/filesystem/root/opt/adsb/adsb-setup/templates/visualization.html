@@ -2,9 +2,12 @@
 {% set active_page = "visualization" %}
 {% block content %}
 {% if m == "0" %}{% set go = "go" %}{% else %}{% set go = "go-" ~ m %}{% endif %}
-<h1 class="mt-3 text-center text-danger">
-  {% block title %}Setup Map Options{% if is_enabled('stage2') %} ({{ site }}){% endif %}{% endblock %}
-</h1>
+<header class="ui-page-header">
+  <div>
+    <p class="ui-eyebrow"><span class="ui-eyebrow-dot"></span>Maps</p>
+    <h1 class="ui-page-title">{% block title %}Setup Map Options{% endblock %}{% if is_enabled('stage2') and site %}<span class="ui-site-pill">{{ site }}</span>{% endif %}</h1>
+  </div>
+</header>
   <div>
     {% with messages = get_flashed_messages() %}
     {% if messages %}
@@ -16,15 +19,7 @@
     {% endif %}
     {% endwith %}
   </div>
-<form class="row gy-2 gx-3 align-items-center" method="post">
-  <div class="col-12 col-sm-6">
-    <button type="submit" class="btn btn-primary btn-rounded btn-block btn-lg p-4 mb-3" name="visualization"
-            value="go">apply settings - take me to the feeder homepage</button>
-  </div>
-  <div class="col-12 col-sm-6">
-    <button type="submit" class="btn btn-primary btn-rounded btn-block btn-lg p-4 mb-3" name="showmap" value={{go}}>
-      apply settings - take me to this map</button>
-  </div>
+<form class="row gy-2 gx-3 align-items-center" method="post" id="visualization-form">
   <div class="col-12 form-check">
     <input class="form-check-input me-1" type="checkbox" name="route_api--is_enabled" id="route_api--is_enabled"
            {% if list_is_enabled("route_api", m) %}checked{% endif %} />
@@ -72,8 +67,19 @@
     </label>
   </div>
 
-  <button type="submit" class="btn btn-primary btn-rounded btn-block btn-lg p-4 mb-3" name="visualization"
-          value="go">apply settings - take me to the feeder homepage</button>
+  <div class="col-12 px-0">
+    <div class="ui-save-bar" id="vis-save-bar">
+      <div class="ui-dirty-status">
+        <span class="ui-dirty-dot" aria-hidden="true"></span>
+        <span id="vis-dirty-text">No unsaved changes</span>
+      </div>
+      <div class="ui-save-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="vis-discard-btn" disabled>Discard</button>
+        <button type="submit" class="btn btn-secondary" name="showmap" value={{go}}>Apply &amp; open map</button>
+        <button type="submit" class="btn btn-primary" name="visualization" value="go">Apply &amp; go home</button>
+      </div>
+    </div>
+  </div>
 </form>
 <script>
 
@@ -86,5 +92,35 @@
   hwt.addEventListener("change", function () {
     show_or_hide(hwt, hwttext);
   });
+
+  (function () {
+    const form = document.getElementById("visualization-form");
+    const bar = document.getElementById("vis-save-bar");
+    const txt = document.getElementById("vis-dirty-text");
+    const discard = document.getElementById("vis-discard-btn");
+    const controls = Array.from(form.querySelectorAll('input[type="checkbox"], input[type="text"]'));
+    const snap = new Map(controls.map((el) => [el, el.type === "checkbox" ? el.checked : el.value]));
+    function sync() {
+      let count = 0;
+      controls.forEach((el) => {
+        const cur = el.type === "checkbox" ? el.checked : el.value;
+        if (cur !== snap.get(el)) count++;
+      });
+      bar.classList.toggle("is-dirty", count > 0);
+      txt.textContent = count > 0 ? count + (count === 1 ? " unsaved change" : " unsaved changes") : "No unsaved changes";
+      discard.disabled = count === 0;
+    }
+    controls.forEach((el) => {
+      el.addEventListener(el.type === "checkbox" ? "change" : "input", sync);
+    });
+    discard.addEventListener("click", () => {
+      controls.forEach((el) => {
+        if (el.type === "checkbox") el.checked = snap.get(el);
+        else el.value = snap.get(el);
+      });
+      show_or_hide(hwt, hwttext);
+      sync();
+    });
+  })();
 </script>
 {% endblock %}

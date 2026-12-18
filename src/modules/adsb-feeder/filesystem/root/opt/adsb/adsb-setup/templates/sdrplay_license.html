@@ -1,7 +1,12 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<h1 class="mt-3 text-center text-danger">{% block title %} SDRplay required software license {% endblock %}</h1>
+<header class="ui-page-header">
+  <div>
+    <p class="ui-eyebrow"><span class="ui-eyebrow-dot"></span>Setup</p>
+    <h1 class="ui-page-title">{% block title %}SDRplay software license{% endblock %}</h1>
+  </div>
+</header>
 <p> Support for SDRplay SDRs requires the use of the SDRPlay API V3. YOU MAY ONLY USE THIS FEATURE IN COMPLIANCE WITH
   THE <a href="https://sdr-e.com/docker-sdrplay-beast1090/blob/main/LICENSE-SDRplay" target="_blank">LICENSE FOR SDRPlay
     API V3</a>. In order to be able to use this SDR with this feeder image you must indicate that you have reviewed and

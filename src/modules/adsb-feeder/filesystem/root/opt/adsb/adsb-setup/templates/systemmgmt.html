@@ -2,7 +2,12 @@
 {% set active_page = "systemmgmt" %}
 
 {% block content %}
-<h1 class="mt-3 text-center text-danger">{% block title %} System Management {% endblock %}</h1>
+<header class="ui-page-header">
+  <div>
+    <p class="ui-eyebrow"><span class="ui-eyebrow-dot"></span>System</p>
+    <h1 class="ui-page-title">{% block title %}System Management{% endblock %}</h1>
+  </div>
+</header>
   <div>
     {% with messages = get_flashed_messages() %}
     {% if messages %}
@@ -14,7 +19,7 @@
     {% endif %}
     {% endwith %}
   </div>
-<div class="row small">
+<div class="row small ui-card-grid">
   <!-- FULL_IMAGE_ONLY_START -->
   <div class="col-12 col-lg-6 {% if is_enabled('secure_image') %} d-none {% endif %}">
     <h5 class="mt-3">Install SSH Credentials</h5>
@@ -171,13 +176,13 @@
   <div class="col-12 col-lg-6 {% if is_enabled('secure_image') %} d-none {% endif %}">
     <h5 class="mt-3">Shutdown/Reboot</h5>
     <form method="POST" onsubmit="show_spinner(); return true;">
-      <div class="row align-items-center">
+      <div class="row align-items-center g-2">
         <div class="col-8">
           <label for="shutdown">Shutdown the feeder. Most boards won't turn off power by themselves.
           </label>
         </div>
         <div class="col-4">
-          <button type="submit" class="btn btn-primary mx-auto w-100" name="shutdown" value="wait">Shutdown</button>
+          <button type="submit" class="btn btn-danger-soft mx-auto w-100" name="shutdown" value="wait">Shutdown</button>
         </div>
         <div class="col-8">
           <label for="reboot">Reboot the feeder. Some boards are not able to reboot
@@ -185,7 +190,7 @@
           </label>
         </div>
         <div class="col-4">
-          <button type="submit" class="btn btn-primary mx-auto w-100" name="reboot" value="wait">Reboot</button>
+          <button type="submit" class="btn btn-danger-soft mx-auto w-100" name="reboot" value="wait">Reboot</button>
         </div>
       </div>
     </form>
@@ -432,7 +437,7 @@
           {% endif %}
         </div>
         <div class="col-4">
-          <button type="submit" class="btn btn-danger mx-auto w-100" name="netbird_deregister"
+          <button type="submit" class="btn btn-danger-soft mx-auto w-100" name="netbird_deregister"
                   value="go">Deregister</button>
         </div>
         <div class="col-12 text-danger">
