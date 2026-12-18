@@ -1037,6 +1037,7 @@ class Data:
         Env("ACARS2_FEED_ID", default="", tags=["acars_2_feed_id"]),
         Env("VDL2_FEED_ID", default="", tags=["vdl2_feed_id"]),
         Env("HFDL_FEED_ID", default="", tags=["hfdl_feed_id"]),
+        Env("FEED_ACARS_ADSBITALIA", default=[False], tags=["feed_acars_adsbitalia", "is_enabled"]),
         Env("FEED_ACARS_AIRFRAMES", default=[False], tags=["feed_acars_airframes", "is_enabled"]),
         Env("FEED_ACARS_AVDELPHI", default=[False], tags=["feed_acars_avdelphi", "is_enabled"]),
         Env("FEED_ACARS_ACARSDRAMA", default=[False], tags=["feed_acars_acarsdrama", "is_enabled"]),

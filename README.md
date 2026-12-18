@@ -74,6 +74,7 @@ These ADS-B aggregators are also supported:
 - [FRL Radar](https://frlradar.nl/)
 
 For ACARS / VDL2 / HFDL the image currently supports
+- [ADSBItalia](https://adsbitalia.it/acars.html)
 - [airframes.io](https://airframes.io)
 - [ACARS Drama](https://acarsdrama.com/)
 - [adsb.lol](https://www.adsb.lol/docs/open-data/aircraft-data-links/)

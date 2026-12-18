@@ -333,6 +333,14 @@
   <h3 class="note-primary" >ACARS / VDL2 / HFDL</h3>
   <div class="col-12 mt-3 mb-1 h5">Select the ACARS (including VDL2 / HFDL) aggregators you want to feed:</div>
   <div class="col-12 form-check">
+    <input type="checkbox" class="form-check-input me-1" name="feed_acars_adsbitalia--is_enabled" id="feed_acars_adsbitalia--is_enabled" {{ nonadsb_enabled("feed_acars_adsbitalia", m) }} />
+    <label class="mx-1 w-auto" for="feed_acars_adsbitalia--is_enabled">
+      <a href="https://adsbitalia.it/acars.html">ADSBItalia</a> is an Italian open community aggregator for ACARS, VDL2,
+      and HFDL data. No account or registration needed; see their
+      <a href="https://adsbitalia.it/feeding.html#acars">feeding documentation</a>.
+    </label>
+  </div>
+  <div class="col-12 form-check">
     <input type="checkbox" class="form-check-input me-1" name="feed_acars_airframes--is_enabled" id="feed_acars_airframes--is_enabled" {{ nonadsb_enabled("feed_acars_airframes", m) }} />
     <label class="mx-1 w-auto" for="feed_acars_airframes--is_enabled">
       <a href="https://airframes.io/">Airframes.io</a> is an unbiased and unfiltered transportation aggregation service
@@ -392,28 +400,10 @@
   <!-- end of the ACARS section -->
 
   <!-- AIS section -->
+  <!-- always keep Airframes and AIS Catches on top, everything else sorts behind them -->
   {% if is_enabled('shipfeeder') %}
   <h3 class="note-primary">AIS</h3>
   <div class="col-12 mt-3 mb-1 h5">Select the AIS aggregators you want to feed:</div>
-  <!-- ADSB-Network (RadarVirtuel) -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_adsbnetwork--is_enabled"
-           id="ais_feed_adsbnetwork--is_enabled" {{ nonadsb_enabled("ais_feed_adsbnetwork", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_adsbnetwork--is_enabled">
-      <a href="https://ais.adsbnetwork.com/">ADSB-Network</a> (RadarVirtuel) is a free AIS aggregator.
-      No sign-up needed. Your station ID is taken from your RadarVirtuel ADS-B station (if enabled),
-      otherwise it defaults to your nearest airport ICAO code with <code>00</code> appended.
-    </label>
-  </div>
-  <!-- ADSBItalia -->
-  <div class="col-12 form-check">
-    <input type="checkbox" class="form-check-input me-1" name="ais_feed_adsbitalia--is_enabled"
-           id="ais_feed_adsbitalia--is_enabled" {{ nonadsb_enabled("ais_feed_adsbitalia", m) }} />
-    <label class="mx-1 w-auto" for="ais_feed_adsbitalia--is_enabled">
-      <a href="https://adsbitalia.it/marine/">ADSBItalia</a> is an Italian community aggregator for AIS (and ADS-B) data.
-      No sign-up needed; your AIS station name is used as the station ID on their map.
-    </label>
-  </div>
   <!-- Airframes.io -->
   <div class="col-12 form-check mb-2">
     <input type="checkbox" class="form-check-input me-1" name="ais_feed_airframes--is_enabled"
@@ -431,11 +421,32 @@
       <a href="https://aiscatcher.org/">AIS Catcher</a> is a community of AIS enthusiasts dedicated to maritime tracking.
 
       <div id="AISCATCHER_FIELDS">
-        <label for="aiscatcher_feeder_key">Get a Sharing Key by <a href="https://aiscatcher.org/addstation">registering your station.</a>
+        <label for="aiscatcher_feeder_key">Get a Sharing Key by <a href="https://aiscatcher.org/addstation">registering
+            your station.</a>
         </label>
         <input type="text" id="aiscatcher_feeder_key" name="aiscatcher_feeder_key" class="form-control w-75"
                placeholder="AIS Catcher Sharing Key" value="{{ list_value_by_tags('aiscatcher_feeder_key',m) }}" />
       </div>
+    </label>
+  </div>
+  <!-- this is where other AIS aggregators get sorted -->
+  <!-- ADSB-Network (RadarVirtuel) -->
+  <div class="col-12 form-check">
+    <input type="checkbox" class="form-check-input me-1" name="ais_feed_adsbnetwork--is_enabled"
+           id="ais_feed_adsbnetwork--is_enabled" {{ nonadsb_enabled("ais_feed_adsbnetwork", m) }} />
+    <label class="mx-1 w-auto" for="ais_feed_adsbnetwork--is_enabled">
+      <a href="https://ais.adsbnetwork.com/">ADSB-Network</a> (RadarVirtuel) is a free AIS aggregator.
+      No sign-up needed. Your station ID is taken from your RadarVirtuel ADS-B station (if enabled),
+      otherwise it defaults to your nearest airport ICAO code with <code>00</code> appended.
+    </label>
+  </div>
+  <!-- ADSBItalia -->
+  <div class="col-12 form-check">
+    <input type="checkbox" class="form-check-input me-1" name="ais_feed_adsbitalia--is_enabled"
+           id="ais_feed_adsbitalia--is_enabled" {{ nonadsb_enabled("ais_feed_adsbitalia", m) }} />
+    <label class="mx-1 w-auto" for="ais_feed_adsbitalia--is_enabled">
+      <a href="https://adsbitalia.it/marine/">ADSBItalia</a> is an Italian community aggregator for AIS (and ADS-B) data.
+      No sign-up needed; your AIS station name is used as the station ID on their map.
     </label>
   </div>
   <!-- AIS Commons -->
