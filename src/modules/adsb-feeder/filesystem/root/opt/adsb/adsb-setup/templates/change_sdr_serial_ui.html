@@ -40,7 +40,7 @@
       Right now the following RTLSDRs appear to be connected. Please disconnect all of them except for the one for which you want to change the serial number and then reload this page.
     </p>
     <p>
-      <ol class="ml-2">
+      <ol>
       {% for sdr in [ "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15" ] %}
       <li id="sdrlist{{ sdr }}" style="display: none"><span id="sdrlist{{ sdr }}-serial"></span> <span id="sdrlist{{ sdr }}-purpose"></span></li>
       {% endfor %}

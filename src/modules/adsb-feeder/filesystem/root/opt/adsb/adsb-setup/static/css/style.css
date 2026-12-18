@@ -176,28 +176,6 @@
   50% { opacity: 1; }
 }
 
-@-webkit-keyframes landing {
-  0% {
-    left: -60px;
-    top: 5px;
-    -webkit-transform: rotate(-8deg) scale(0.7);
-  }
-  30% {
-    left: 30%;
-    top: 15px;
-    -webkit-transform: rotate(-3deg) scale(0.85);
-  }
-  70% {
-    left: 60%;
-    top: 25px;
-    -webkit-transform: rotate(-1deg) scale(0.95);
-  }
-  100% {
-    left: calc(100% + 20px);
-    top: 30px;
-    -webkit-transform: rotate(0deg) scale(1);
-  }
-}
 
 #overlay {
   position: fixed;
@@ -232,19 +210,6 @@
 
 .dropdown-menu li {
 position: relative;
-}
-.dropdown-menu .dropdown-submenu {
-display: none;
-position: absolute;
-left: 100%;
-top: -7px;
-}
-.dropdown-menu .dropdown-submenu-left {
-right: 100%;
-left: auto;
-}
-.dropdown-menu > li:hover > .dropdown-submenu {
-display: block;
 }
 
 #log.small {
@@ -299,10 +264,6 @@ footer {
     margin-top: auto;
 }
 
-footer .footer-logo {
-    height: 24px;
-    width: auto;
-}
 
 footer .kofi-icon {
     height: 32px;
