@@ -528,9 +528,13 @@
                           onclick="$('#acars_frequencies').val('{{ best_acars_frequencies }}');">Use these</button></p>
               </div>
               {% endif %}
-              {% if env_value_by_tag('acarsserial') == '' %}
+              {% if not is_enabled('run_acarsdec') %}
               <div class="col-12 mb-1 text-warning">
+                {% if env_value_by_tag('acarsserial') == '' %}
                 <p>No SDR is assigned for ACARS - you can change that on the <a href="/sdr_setup">SDR Setup</a> page.</p>
+                {% else %}
+                <p>The SDR assigned for ACARS (<code>{{ env_value_by_tag('acarsserial') }}</code>) is not connected - you can change that on the <a href="/sdr_setup">SDR Setup</a> page.</p>
+                {% endif %}
               </div>
               {% endif %}
               {% endif %}
@@ -587,9 +591,13 @@
                       placeholder="default values should be a good starting point"
                       value="{{ env_value_by_tag('acars_2_frequencies') }}">
               </div>
-              {% if env_value_by_tag('acars_2serial') == '' %}
+              {% if not is_enabled('run_acarsdec2') %}
               <div class="col-12 mb-1 text-warning">
+                {% if env_value_by_tag('acars_2serial') == '' %}
                 <p>No SDR is assigned for ACARS_2 - you can change that on the <a href="/sdr_setup">SDR Setup</a> page.</p>
+                {% else %}
+                <p>The SDR assigned for ACARS_2 (<code>{{ env_value_by_tag('acars_2serial') }}</code>) is not connected - you can change that on the <a href="/sdr_setup">SDR Setup</a> page.</p>
+                {% endif %}
               </div>
               {% endif %}
               {% endif %}
@@ -659,9 +667,13 @@
               </div>
               {% endif %}
 
-              {% if env_value_by_tag('vdl2serial') == '' %}
+              {% if not is_enabled('run_dumpvdl2') %}
               <div class="col-12 mb-1 text-warning">
+                {% if env_value_by_tag('vdl2serial') == '' %}
                 <p>No SDR is assigned for VDL2 - you can change that on the <a href="/sdr_setup">SDR Setup</a> page.</p>
+                {% else %}
+                <p>The SDR assigned for VDL2 (<code>{{ env_value_by_tag('vdl2serial') }}</code>) is not connected - you can change that on the <a href="/sdr_setup">SDR Setup</a> page.</p>
+                {% endif %}
               </div>
               {% endif %}
               {% endif %}
@@ -726,9 +738,13 @@
                       placeholder="recomended to leave empty to use frequency scanner"
                       value="{{ env_value_by_tag('hfdl_frequencies') }}">
               </div>
-              {% if env_value_by_tag('hfdlserial') == '' %}
+              {% if not is_enabled('run_dumphfdl') %}
               <div class="col-12 mb-1 text-warning">
+                {% if env_value_by_tag('hfdlserial') == '' %}
                 <p>No SDR is assigned for HFDL - you can change that on the <a href="/sdr_setup">SDR Setup</a> page.</p>
+                {% else %}
+                <p>The SDR assigned for HFDL (<code>{{ env_value_by_tag('hfdlserial') }}</code>) is not connected - you can change that on the <a href="/sdr_setup">SDR Setup</a> page.</p>
+                {% endif %}
               </div>
               {% endif %}
               {% endif %}
@@ -893,9 +909,13 @@
                       submit_button="shipfeeder--update"
                       value="{{ env_value_by_tag('ais_sx_extra_options') }}">
               </div>
-              {% if env_value_by_tag('aisserial') == '' %}
+              {% if not is_enabled('run_shipfeeder') %}
               <div class="col-12 mb-1 text-warning">
+                {% if env_value_by_tag('aisserial') == '' %}
                 <p>No SDR is assigned for AIS - you can change that on the <a href="/sdr_setup">SDR Setup</a> page.</p>
+                {% else %}
+                <p>The SDR assigned for AIS (<code>{{ env_value_by_tag('aisserial') }}</code>) is not connected - you can change that on the <a href="/sdr_setup">SDR Setup</a> page.</p>
+                {% endif %}
               </div>
               {% endif %}
               {% endif %}
@@ -1016,9 +1036,13 @@
                       submit_button="sonde--update"
                       value="{{ env_value_by_tag('sonde_web_password') }}">
               </div>
-              {% if env_value_by_tag('sondeserial') == '' %}
+              {% if not is_enabled('run_sonde') %}
               <div class="col-12 mb-1 text-warning">
+                {% if env_value_by_tag('sondeserial') == '' %}
                 <p>No SDR is assigned for Sonde - you can change that on the <a href="/sdr_setup">SDR Setup</a> page.</p>
+                {% else %}
+                <p>The SDR assigned for Sonde (<code>{{ env_value_by_tag('sondeserial') }}</code>) is not connected - you can change that on the <a href="/sdr_setup">SDR Setup</a> page.</p>
+                {% endif %}
               </div>
               {% endif %}
               {% endif %}
