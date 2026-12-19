@@ -1,7 +1,9 @@
 Changes since v3.0.16
 =======
-- UI redesign of the data sharing page
-- UI cleanup: small fix to button sizes and color contrast
+- UI: complete redesign
+- UI: better notification when SDRs don't match the enabled protocols
+- UI: show the enabled non-ADS-B aggregators (if any) on the feeder homepage
+- UI: separate AIS aggregators into account-based and account-less
 - update (almost) all the containers
 - aggregators: add Squawk
 - aggregators: add FRL Radar
