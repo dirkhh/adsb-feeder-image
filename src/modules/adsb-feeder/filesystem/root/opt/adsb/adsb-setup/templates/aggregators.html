@@ -505,23 +505,13 @@
 
       <div class="agg-group">
         <div class="agg-group-head">
-          <h3 class="agg-group-label">Community aggregators</h3>
+          <h3 class="agg-group-label">Account-less</h3>
         </div>
         <div class="agg-list" data-filter-container>
 
           {{ agg_row("Airframes.io", "https://airframes.io/",
                "ais_feed_airframes--is_enabled", "ais_feed_airframes--is_enabled", nonadsb_enabled("ais_feed_airframes", m),
                "none", "Unbiased and unfiltered transportation aggregation service that also supports AIS.") }}
-
-          {% call agg_row("AIS Catcher", "https://aiscatcher.org/",
-               "ais_feed_aiscatcher--is_enabled", "ais_feed_aiscatcher--is_enabled", nonadsb_enabled("ais_feed_aiscatcher", m),
-               "none", 'Community of AIS enthusiasts dedicated to maritime tracking. <a href="https://aiscatcher.org/addstation" target="_blank" rel="noopener">Register your station</a> for a Sharing Key.',
-               "AISCATCHER_FIELDS") %}
-            <input type="text" id="aiscatcher_feeder_key" name="aiscatcher_feeder_key" class="agg-input is-mono"
-                   data-req="1" placeholder="AIS Catcher Sharing Key"
-                   {% if nonadsb_enabled("ais_feed_aiscatcher", m) %}required{% else %}disabled{% endif %}
-                   value="{{ list_value_by_tags('aiscatcher_feeder_key', m) }}" />
-          {% endcall %}
 
           {{ agg_row("ADSB-Network (RadarVirtuel)", "https://ais.adsbnetwork.com/",
                "ais_feed_adsbnetwork--is_enabled", "ais_feed_adsbnetwork--is_enabled", nonadsb_enabled("ais_feed_adsbnetwork", m),
@@ -541,26 +531,6 @@
                    value="{{ list_value_by_tags('aiscommons_udp_port', m) }}" />
           {% endcall %}
 
-          {% call agg_row("AIS Friends", "https://aisfriends.com/",
-               "ais_feed_aisfriends--is_enabled", "ais_feed_aisfriends--is_enabled", nonadsb_enabled("ais_feed_aisfriends", m),
-               "none", 'Volunteer AIS network. <a href="https://www.aisfriends.com/register" target="_blank" rel="noopener">Register your station</a> to receive a dedicated UDP port.',
-               "AISFRIENDS_FIELDS") %}
-            <input type="text" id="aisfriends_udp_port" name="aisfriends_udp_port" class="agg-input is-mono"
-                   data-req="1" pattern="^\d{3,5}$" placeholder="AIS Friends UDP Port"
-                   {% if nonadsb_enabled("ais_feed_aisfriends", m) %}required{% else %}disabled{% endif %}
-                   value="{{ list_value_by_tags('aisfriends_udp_port', m) }}" />
-          {% endcall %}
-
-          {% call agg_row("AISHub", "https://www.aishub.net/",
-               "ais_feed_aishub--is_enabled", "ais_feed_aishub--is_enabled", nonadsb_enabled("ais_feed_aishub", m),
-               "none", 'Free AIS data sharing community. <a href="https://www.aishub.net/join-us" target="_blank" rel="noopener">Register your station</a> to receive a dedicated UDP port.',
-               "AISHUB_FIELDS") %}
-            <input type="text" id="aishub_udp_port" name="aishub_udp_port" class="agg-input is-mono"
-                   data-req="1" pattern="^\d{3,5}$" placeholder="AISHub UDP Port"
-                   {% if nonadsb_enabled("ais_feed_aishub", m) %}required{% else %}disabled{% endif %}
-                   value="{{ list_value_by_tags('aishub_udp_port', m) }}" />
-          {% endcall %}
-
           {% call agg_row("AIS Trail", "https://aistrail.com/",
                "ais_feed_aistrail--is_enabled", "ais_feed_aistrail--is_enabled", nonadsb_enabled("ais_feed_aistrail", m),
                "none", 'Free AIS aggregator. No account required; <a href="https://app.aistrail.com/stations/new" target="_blank" rel="noopener">register your station</a> for a feeder key.',
@@ -569,30 +539,6 @@
                    data-req="1" placeholder="AIS Trail Feeder Key"
                    {% if nonadsb_enabled("ais_feed_aistrail", m) %}required{% else %}disabled{% endif %}
                    value="{{ list_value_by_tags('ais_aistrail_feeder_key', m) }}" />
-          {% endcall %}
-
-          {% call agg_row("APRS.fi", "https://aprs.fi/",
-               "ais_feed_aisaprsfi--is_enabled", "ais_feed_aisaprsfi--is_enabled", nonadsb_enabled("ais_feed_aisaprsfi", m),
-               "none", 'Ham radio community aggregator for AIS (and APRS) data. Use your callsign as Station ID; get the AIS Password at <a href="https://aprs.fi/?c=account" target="_blank" rel="noopener">aprs.fi/account</a>. Both are required.',
-               "APRSFI_FIELDS") %}
-            <input type="text" id="ais_aprsfi_station_id" name="ais_aprsfi_station_id" class="agg-input"
-                   data-req="1" placeholder="APRS.fi Station ID (callsign)"
-                   {% if nonadsb_enabled("ais_feed_aisaprsfi", m) %}required{% else %}disabled{% endif %}
-                   value="{{ list_value_by_tags('ais_aprsfi_station_id', m) }}" />
-            <input type="text" id="ais_aprsfi_feeder_key" name="ais_aprsfi_feeder_key" class="agg-input is-mono"
-                   data-req="1" placeholder="APRS.fi AIS Password"
-                   {% if nonadsb_enabled("ais_feed_aisaprsfi", m) %}required{% else %}disabled{% endif %}
-                   value="{{ list_value_by_tags('ais_aprsfi_feeder_key', m) }}" />
-          {% endcall %}
-
-          {% call agg_row("Gangway AIS", "https://gangwayais.com/",
-               "ais_feed_gangway--is_enabled", "ais_feed_gangway--is_enabled", nonadsb_enabled("ais_feed_gangway", m),
-               "none", 'Free AIS aggregator. <a href="https://gangwayais.com/ais/feed/" target="_blank" rel="noopener">Register your station</a> for a feeder key — expand <code>docker-shipfeeder</code> in the setup steps to find the Gangway Feeder Key.',
-               "GANGWAY_FIELDS") %}
-            <input type="text" id="ais_gangway_feeder_key" name="ais_gangway_feeder_key" class="agg-input is-mono"
-                   data-req="1" placeholder="Gangway Feeder Key"
-                   {% if nonadsb_enabled("ais_feed_gangway", m) %}required{% else %}disabled{% endif %}
-                   value="{{ list_value_by_tags('ais_gangway_feeder_key', m) }}" />
           {% endcall %}
 
           {{ agg_row("HPRadar", "https://sea.hpradar.com/",
@@ -607,45 +553,9 @@
                "ais_feed_openwaters--is_enabled", "ais_feed_openwaters--is_enabled", nonadsb_enabled("ais_feed_openwaters", m),
                "none", "The OpenStreetMap of AIS: a volunteer-fed network that publishes its data under open licenses. No sign-up needed.") }}
 
-          {% call agg_row("Pelyr", "https://pelyr.com/",
-               "ais_feed_pelyr--is_enabled", "ais_feed_pelyr--is_enabled", nonadsb_enabled("ais_feed_pelyr", m),
-               "none", 'Free AIS aggregator. <a href="https://dashboard.pelyr.com/" target="_blank" rel="noopener">Register your station</a> for a Station ID and Feeder Key. The setup shows a command with <code>USERPWD</code> followed by two strings separated by a colon: the first part is the station ID, the second part the feeder key.',
-               "PELYR_FIELDS") %}
-            <input type="text" id="ais_pelyr_station_id" name="ais_pelyr_station_id" class="agg-input"
-                   data-req="1" placeholder="Pelyr Station ID"
-                   {% if nonadsb_enabled("ais_feed_pelyr", m) %}required{% else %}disabled{% endif %}
-                   value="{{ list_value_by_tags('ais_pelyr_station_id', m) }}" />
-            <input type="text" id="ais_pelyr_feeder_key" name="ais_pelyr_feeder_key" class="agg-input is-mono"
-                   data-req="1" placeholder="Pelyr Feeder Key"
-                   {% if nonadsb_enabled("ais_feed_pelyr", m) %}required{% else %}disabled{% endif %}
-                   value="{{ list_value_by_tags('ais_pelyr_feeder_key', m) }}" />
-          {% endcall %}
-
-          {% call agg_row("sdrmap", "https://sdrmap.org/",
-               "ais_feed_sdrmap--is_enabled", "ais_feed_sdrmap--is_enabled", nonadsb_enabled("ais_feed_sdrmap", m),
-               "account", 'German community aggregator for AIS (and ADS-B) data. Email <a href="mailto:feed@sdrmap.org">feed@sdrmap.org</a> to request an account; include your broad location.' ~ (' Same credentials as ADS-B sdrmap.' if show_adsb else ''),
-               "SDRMAP_FIELDS") %}
-            {% if show_adsb %}
-            <input type="text" id="ais_sdrmap--user" class="agg-input"
-                   data-req="1" data-sync-group="sdrmap-user" placeholder="sdrmap username"
-                   {% if nonadsb_enabled("ais_feed_sdrmap", m) %}required{% else %}disabled{% endif %}
-                   value="{{ list_value_by_tags(['sdrmap', 'user'], m) }}" />
-            <input type="text" id="ais_sdrmap--key" class="agg-input is-mono"
-                   data-req="1" data-sync-group="sdrmap-key" placeholder="sdrmap password"
-                   {% if nonadsb_enabled("ais_feed_sdrmap", m) %}required{% else %}disabled{% endif %}
-                   value="{{ list_value_by_tags(['sdrmap', 'key'], m) }}" />
-            <span class="agg-shared-note">Synced with ADS-B sdrmap credentials.</span>
-            {% else %}
-            <input type="text" id="sdrmap--user" name="sdrmap--user" class="agg-input"
-                   data-req="1" placeholder="sdrmap username"
-                   {% if nonadsb_enabled("ais_feed_sdrmap", m) %}required{% else %}disabled{% endif %}
-                   value="{{ list_value_by_tags(['sdrmap', 'user'], m) }}" />
-            <input type="text" id="sdrmap--key" name="sdrmap--key" class="agg-input is-mono"
-                   data-req="1" placeholder="sdrmap password"
-                   {% if nonadsb_enabled("ais_feed_sdrmap", m) %}required{% else %}disabled{% endif %}
-                   value="{{ list_value_by_tags(['sdrmap', 'key'], m) }}" />
-            {% endif %}
-          {% endcall %}
+          {{ agg_row("shipfinder", "https://shipfinder.co/about",
+               "ais_feed_shipfinder--is_enabled", "ais_feed_shipfinder--is_enabled", nonadsb_enabled("ais_feed_shipfinder", m),
+               "none", "British commercial aggregator for AIS data and pictures.") }}
 
           {% call agg_row("UlsterRadar", "https://ulsterradar.com/",
                "ais_feed_ulsterradar--is_enabled", "ais_feed_ulsterradar--is_enabled", nonadsb_enabled("ais_feed_ulsterradar", m),
@@ -666,9 +576,39 @@
 
       <div class="agg-group">
         <div class="agg-group-head">
-          <h3 class="agg-group-label">Commercial aggregators</h3>
+          <h3 class="agg-group-label">Account required</h3>
         </div>
         <div class="agg-list" data-filter-container>
+
+          {% call agg_row("AIS Catcher", "https://aiscatcher.org/",
+               "ais_feed_aiscatcher--is_enabled", "ais_feed_aiscatcher--is_enabled", nonadsb_enabled("ais_feed_aiscatcher", m),
+               "account", 'Community of AIS enthusiasts dedicated to maritime tracking. <a href="https://aiscatcher.org/addstation" target="_blank" rel="noopener">Register your station</a> for a Sharing Key.',
+               "AISCATCHER_FIELDS") %}
+            <input type="text" id="aiscatcher_feeder_key" name="aiscatcher_feeder_key" class="agg-input is-mono"
+                   data-req="1" placeholder="AIS Catcher Sharing Key"
+                   {% if nonadsb_enabled("ais_feed_aiscatcher", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('aiscatcher_feeder_key', m) }}" />
+          {% endcall %}
+
+          {% call agg_row("AIS Friends", "https://aisfriends.com/",
+               "ais_feed_aisfriends--is_enabled", "ais_feed_aisfriends--is_enabled", nonadsb_enabled("ais_feed_aisfriends", m),
+               "account", 'Volunteer AIS network. <a href="https://www.aisfriends.com/register" target="_blank" rel="noopener">Register your station</a> to receive a dedicated UDP port.',
+               "AISFRIENDS_FIELDS") %}
+            <input type="text" id="aisfriends_udp_port" name="aisfriends_udp_port" class="agg-input is-mono"
+                   data-req="1" pattern="^\d{3,5}$" placeholder="AIS Friends UDP Port"
+                   {% if nonadsb_enabled("ais_feed_aisfriends", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('aisfriends_udp_port', m) }}" />
+          {% endcall %}
+
+          {% call agg_row("AISHub", "https://www.aishub.net/",
+               "ais_feed_aishub--is_enabled", "ais_feed_aishub--is_enabled", nonadsb_enabled("ais_feed_aishub", m),
+               "account", 'Free AIS data sharing community. <a href="https://www.aishub.net/join-us" target="_blank" rel="noopener">Register your station</a> to receive a dedicated UDP port.',
+               "AISHUB_FIELDS") %}
+            <input type="text" id="aishub_udp_port" name="aishub_udp_port" class="agg-input is-mono"
+                   data-req="1" pattern="^\d{3,5}$" placeholder="AISHub UDP Port"
+                   {% if nonadsb_enabled("ais_feed_aishub", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('aishub_udp_port', m) }}" />
+          {% endcall %}
 
           {% call agg_row("AisVesselTracker", "https://aisvesseltracker.com/",
                "ais_feed_aisvesseltracker--is_enabled", "ais_feed_aisvesseltracker--is_enabled", nonadsb_enabled("ais_feed_aisvesseltracker", m),
@@ -680,6 +620,20 @@
                    value="{{ list_value_by_tags('ais_aisvesseltracker_udp_port', m) }}" />
           {% endcall %}
 
+          {% call agg_row("APRS.fi", "https://aprs.fi/",
+               "ais_feed_aisaprsfi--is_enabled", "ais_feed_aisaprsfi--is_enabled", nonadsb_enabled("ais_feed_aisaprsfi", m),
+               "account", 'Ham radio community aggregator for AIS (and APRS) data. Use your callsign as Station ID; get the AIS Password at <a href="https://aprs.fi/?c=account" target="_blank" rel="noopener">aprs.fi/account</a>. Both are required.',
+               "APRSFI_FIELDS") %}
+            <input type="text" id="ais_aprsfi_station_id" name="ais_aprsfi_station_id" class="agg-input"
+                   data-req="1" placeholder="APRS.fi Station ID (callsign)"
+                   {% if nonadsb_enabled("ais_feed_aisaprsfi", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_aprsfi_station_id', m) }}" />
+            <input type="text" id="ais_aprsfi_feeder_key" name="ais_aprsfi_feeder_key" class="agg-input is-mono"
+                   data-req="1" placeholder="APRS.fi AIS Password"
+                   {% if nonadsb_enabled("ais_feed_aisaprsfi", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_aprsfi_feeder_key', m) }}" />
+          {% endcall %}
+
           {% call agg_row("ArkSignal", "https://arksignal.net/",
                "ais_feed_arksignal--is_enabled", "ais_feed_arksignal--is_enabled", nonadsb_enabled("ais_feed_arksignal", m),
                "account", 'Commercial AIS aggregator. <a href="https://arksignal.net/my/ais" target="_blank" rel="noopener">Sign up</a> and create a station — the upload address looks like <code>https://arksignal.net/ais/push/feederkey</code>; copy the string after the last \'/\'.',
@@ -688,6 +642,16 @@
                    data-req="1" placeholder="ArkSignal Feeder Key"
                    {% if nonadsb_enabled("ais_feed_arksignal", m) %}required{% else %}disabled{% endif %}
                    value="{{ list_value_by_tags('ais_arksignal_feeder_key', m) }}" />
+          {% endcall %}
+
+          {% call agg_row("Gangway AIS", "https://gangwayais.com/",
+               "ais_feed_gangway--is_enabled", "ais_feed_gangway--is_enabled", nonadsb_enabled("ais_feed_gangway", m),
+               "account", 'Free AIS aggregator. <a href="https://gangwayais.com/ais/feed/" target="_blank" rel="noopener">Register your station</a> for a feeder key — expand <code>docker-shipfeeder</code> in the setup steps to find the Gangway Feeder Key.',
+               "GANGWAY_FIELDS") %}
+            <input type="text" id="ais_gangway_feeder_key" name="ais_gangway_feeder_key" class="agg-input is-mono"
+                   data-req="1" placeholder="Gangway Feeder Key"
+                   {% if nonadsb_enabled("ais_feed_gangway", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_gangway_feeder_key', m) }}" />
           {% endcall %}
 
           {% call agg_row("MarineTraffic", "https://www.marinetraffic.com/",
@@ -724,6 +688,20 @@
                    value="{{ list_value_by_tags('ais_myshiptracking_udp_port', m) }}" />
           {% endcall %}
 
+          {% call agg_row("Pelyr", "https://pelyr.com/",
+               "ais_feed_pelyr--is_enabled", "ais_feed_pelyr--is_enabled", nonadsb_enabled("ais_feed_pelyr", m),
+               "account", 'Free AIS aggregator. <a href="https://dashboard.pelyr.com/" target="_blank" rel="noopener">Register your station</a> for a Station ID and Feeder Key. The setup shows a command with <code>USERPWD</code> followed by two strings separated by a colon: the first part is the station ID, the second part the feeder key.',
+               "PELYR_FIELDS") %}
+            <input type="text" id="ais_pelyr_station_id" name="ais_pelyr_station_id" class="agg-input"
+                   data-req="1" placeholder="Pelyr Station ID"
+                   {% if nonadsb_enabled("ais_feed_pelyr", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_pelyr_station_id', m) }}" />
+            <input type="text" id="ais_pelyr_feeder_key" name="ais_pelyr_feeder_key" class="agg-input is-mono"
+                   data-req="1" placeholder="Pelyr Feeder Key"
+                   {% if nonadsb_enabled("ais_feed_pelyr", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags('ais_pelyr_feeder_key', m) }}" />
+          {% endcall %}
+
           {% call agg_row("pocketmariner / BoatBeacon", "https://pocketmariner.com/",
                "ais_feed_boatbeacon--is_enabled", "ais_feed_boatbeacon--is_enabled", nonadsb_enabled("ais_feed_boatbeacon", m),
                "account", 'British commercial AIS data sharing company. Email <a href="mailto:support@pocketmariner.com">support@pocketmariner.com</a> to register. If you receive an IP and a port, use the IP:Port format.',
@@ -746,9 +724,31 @@
                    value="{{ list_value_by_tags('ais_sannetwork_tcp_port', m) }}" />
           {% endcall %}
 
-          {{ agg_row("shipfinder", "https://shipfinder.co/about",
-               "ais_feed_shipfinder--is_enabled", "ais_feed_shipfinder--is_enabled", nonadsb_enabled("ais_feed_shipfinder", m),
-               "account", "British commercial aggregator for AIS data and pictures.") }}
+          {% call agg_row("sdrmap", "https://sdrmap.org/",
+               "ais_feed_sdrmap--is_enabled", "ais_feed_sdrmap--is_enabled", nonadsb_enabled("ais_feed_sdrmap", m),
+               "account", 'German community aggregator for AIS (and ADS-B) data. Email <a href="mailto:feed@sdrmap.org">feed@sdrmap.org</a> to request an account; include your broad location.' ~ (' Same credentials as ADS-B sdrmap.' if show_adsb else ''),
+               "SDRMAP_FIELDS") %}
+            {% if show_adsb %}
+            <input type="text" id="ais_sdrmap--user" class="agg-input"
+                   data-req="1" data-sync-group="sdrmap-user" placeholder="sdrmap username"
+                   {% if nonadsb_enabled("ais_feed_sdrmap", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags(['sdrmap', 'user'], m) }}" />
+            <input type="text" id="ais_sdrmap--key" class="agg-input is-mono"
+                   data-req="1" data-sync-group="sdrmap-key" placeholder="sdrmap password"
+                   {% if nonadsb_enabled("ais_feed_sdrmap", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags(['sdrmap', 'key'], m) }}" />
+            <span class="agg-shared-note">Synced with ADS-B sdrmap credentials.</span>
+            {% else %}
+            <input type="text" id="sdrmap--user" name="sdrmap--user" class="agg-input"
+                   data-req="1" placeholder="sdrmap username"
+                   {% if nonadsb_enabled("ais_feed_sdrmap", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags(['sdrmap', 'user'], m) }}" />
+            <input type="text" id="sdrmap--key" name="sdrmap--key" class="agg-input is-mono"
+                   data-req="1" placeholder="sdrmap password"
+                   {% if nonadsb_enabled("ais_feed_sdrmap", m) %}required{% else %}disabled{% endif %}
+                   value="{{ list_value_by_tags(['sdrmap', 'key'], m) }}" />
+            {% endif %}
+          {% endcall %}
 
           {% call agg_row("ShippingExplorer", "https://www.shippingexplorer.net/",
                "ais_feed_shippingexplorer--is_enabled", "ais_feed_shippingexplorer--is_enabled", nonadsb_enabled("ais_feed_shippingexplorer", m),
