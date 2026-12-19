@@ -455,10 +455,6 @@
           <h3 class="agg-group-label">ACARS, VDL2 &amp; HFDL aggregators</h3>
         </div>
         <div class="agg-list" data-filter-container>
-          {{ agg_row("ADSBItalia", "https://adsbitalia.it/acars.html",
-               "feed_acars_adsbitalia--is_enabled", "feed_acars_adsbitalia--is_enabled", nonadsb_enabled("feed_acars_adsbitalia", m),
-               "none", 'Italian open community aggregator for ACARS, VDL2, and HFDL. No account or registration needed; see their <a href="https://adsbitalia.it/feeding.html#acars" target="_blank" rel="noopener">feeding documentation</a>.') }}
-
           {{ agg_row("Airframes.io", "https://airframes.io/",
                "feed_acars_airframes--is_enabled", "feed_acars_airframes--is_enabled", nonadsb_enabled("feed_acars_airframes", m),
                "none", "Unbiased and unfiltered transportation aggregation for ACARS, VDL, HFDL, and SATCOM. Most people interested in tracking this kind of data want to feed this aggregator.") }}
@@ -470,6 +466,10 @@
           {{ agg_row("adsb.lol", "https://www.adsb.lol/docs/open-data/aircraft-data-links/",
                "feed_acars_adsblol--is_enabled", "feed_acars_adsblol--is_enabled", nonadsb_enabled("feed_acars_adsblol", m),
                "none", "Dumps raw ACARS data into a publicly available GitHub repository.") }}
+
+          {{ agg_row("ADSBItalia", "https://adsbitalia.it/acars.html",
+               "feed_acars_adsbitalia--is_enabled", "feed_acars_adsbitalia--is_enabled", nonadsb_enabled("feed_acars_adsbitalia", m),
+               "none", 'Italian open community aggregator for ACARS, VDL2, and HFDL. No account or registration needed; see their <a href="https://adsbitalia.it/feeding.html#acars" target="_blank" rel="noopener">feeding documentation</a>.') }}
 
           {{ agg_row("AVDelphi", "https://avdelphi.com/",
                "feed_acars_avdelphi--is_enabled", "feed_acars_avdelphi--is_enabled", nonadsb_enabled("feed_acars_avdelphi", m),
