@@ -3299,6 +3299,8 @@ class AdsbIm:
                     f"{self._d.env_by_tags('initials').list_get(0)}-{self._d.env_by_tags('closest_airport').list_get(0)}-ACARS"
                 )
         else:
+            self._d.env_by_tags("acarsserial_rtl").value = ""
+            self._d.env_by_tags("acarsserial_airspy").value = ""
             acarsstring = ""
             self._d.env_by_tags("run_acarsdec").value = False
         acars_2serial = self._d.env_by_tags("acars_2serial").valuestr
@@ -3323,6 +3325,8 @@ class AdsbIm:
                     f"{self._d.env_by_tags('initials').list_get(0)}-{self._d.env_by_tags('closest_airport').list_get(0)}-ACARS2"
                 )
         else:
+            self._d.env_by_tags("acars_2serial_rtl").value = ""
+            self._d.env_by_tags("acars_2serial_airspy").value = ""
             acars_2string = ""
             self._d.env_by_tags("run_acarsdec2").value = False
         vdl2serial = self._d.env_by_tags("vdl2serial").valuestr
