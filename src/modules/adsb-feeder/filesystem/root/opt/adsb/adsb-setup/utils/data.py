@@ -512,8 +512,6 @@ class Data:
         Env("_ADSBIM_IS_ADSB_FEEDER", default=False, tags=["is_adsb_feeder", "is_enabled"]),
         Env("_ADSBIM_IS_ACARS_FEEDER", default=False, tags=["is_acars_feeder", "is_enabled"]),
         Env("_ADSBIM_IS_HFDL_FEEDER", default=False, tags=["is_hfdl_feeder", "is_enabled"]),
-        Env("_ADSBIM_IS_AIS_FEEDER", default=False, tags=["is_ais_feeder", "is_enabled"]),
-        Env("_ADSBIM_IS_SONDE_FEEDER", default=False, tags=["is_sonde_feeder", "is_enabled"]),
         # SDR settings are only valid on an integrated feeder or a micro feeder, not on stage2
         # sdrs_locked means the initial setup has been completed, don't change
         # SDR assignments unless requested explicitely by the user

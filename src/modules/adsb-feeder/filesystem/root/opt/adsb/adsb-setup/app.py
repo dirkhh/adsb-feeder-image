@@ -753,10 +753,6 @@ class AdsbIm:
             )
         if not self._d.is_enabled("is_hfdl_feeder"):
             self._d.env_by_tags("is_hfdl_feeder").value = self._d.is_enabled("hfdlobserver") or self._d.is_enabled("dumphfdl")
-        if not self._d.is_enabled("is_ais_feeder"):
-            self._d.env_by_tags("is_ais_feeder").value = self._d.is_enabled("shipfeeder")
-        if not self._d.is_enabled("is_sonde_feeder"):
-            self._d.env_by_tags("is_sonde_feeder").value = self._d.is_enabled("sonde")
         # fmt: on
 
         print_err("startup: run handle_implied_settings()")
@@ -2851,13 +2847,6 @@ class AdsbIm:
         if not self._d.is_enabled("is_hfdl_feeder"):
             for tag in ("dumphfdl", "hfdlobserver"):
                 self._d.env_by_tags(tag).value = False
-        # these two are a 1:1 map, so we can just enable them
-        # the rest are controlled by their individual checkboxes which are
-        # already propagagted
-        if self._d.is_enabled("is_sonde_feeder"):
-            self._d.env_by_tags("sonde").value = True
-        if self._d.is_enabled("is_ais_feeder"):
-            self._d.env_by_tags("shipfeeder").value = True
 
     def handle_temp_sensor(self, temp_sensor, dht22_pin=0):
         if temp_sensor.value == "dht22":
@@ -4025,10 +4014,6 @@ class AdsbIm:
                             self._d.env_by_tags("is_hfdl_feeder").value = self._d.is_enabled(
                                 "hfdlobserver"
                             ) or self._d.is_enabled("dumphfdl")
-                        if key.startswith("shipfeeder"):
-                            self._d.env_by_tags("is_ais_feeder").value = False
-                        if key.startswith("sonde"):
-                            self._d.env_by_tags("is_sonde_feeder").value = False
 
                         continue
                 if key.endswith("--enable") and value == "go":
@@ -4043,10 +4028,6 @@ class AdsbIm:
                             self._d.env_by_tags("is_acars_feeder").value = True
                         if key.startswith("dumphfdl") or key.startswith("hfdlobserver"):
                             self._d.env_by_tags("is_hfdl_feeder").value = True
-                        if key.startswith("shipfeeder"):
-                            self._d.env_by_tags("is_ais_feeder").value = True
-                        if key.startswith("sonde"):
-                            self._d.env_by_tags("is_sonde_feeder").value = True
                         continue
                 if key.endswith("--update") and value == "go":
                     self._next_url_from_director = request.url

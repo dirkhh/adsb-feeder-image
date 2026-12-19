@@ -154,33 +154,33 @@
         </div>
       </div>
 
-      <div class="ui-toggle-card{% if is_enabled('is_ais_feeder') %} is-enabled{% endif %}" data-toggle-card data-nonadsb>
+      <div class="ui-toggle-card{% if is_enabled('shipfeeder') %} is-enabled{% endif %}" data-toggle-card data-nonadsb>
         <div class="ui-toggle-card-head">
           <div>
-            <label class="ui-toggle-card-title" for="is_ais_feeder">AIS</label>
+            <label class="ui-toggle-card-title" for="shipfeeder">AIS</label>
             <p class="ui-toggle-card-sub">Maritime vessel tracking</p>
           </div>
           <label class="ui-switch">
-            <input type="checkbox" role="switch" class="data-type-toggle" name="is_ais_feeder" id="is_ais_feeder"
-                   {% if is_enabled('is_ais_feeder') %}checked{% endif %}>
+            <input type="checkbox" role="switch" class="data-type-toggle" name="shipfeeder" id="shipfeeder"
+                   {% if is_enabled('shipfeeder') %}checked{% endif %}>
           </label>
         </div>
-        <div class="ui-toggle-card-body inner{% if not is_enabled('is_ais_feeder') %} d-none{% endif %}">
+        <div class="ui-toggle-card-body inner{% if not is_enabled('shipfeeder') %} d-none{% endif %}">
           <span class="ui-toggle-card-hint">Station ID</span>
           {% set ais_name = env_value_by_tag('ais_station_name') %}
           <span>{% if ais_name.startswith('CHANGEME-') %}<span class="initials_class"></span>-{{ ais_name[9:] }}{% elif ais_name != "" %}{{ ais_name }}{% else %}<span class="initials_class"></span>-<span class="airport_icao"></span>-AIS{% endif %}</span>
         </div>
       </div>
 
-      <div class="ui-toggle-card{% if is_enabled('is_sonde_feeder') %} is-enabled{% endif %}" data-toggle-card data-nonadsb>
+      <div class="ui-toggle-card{% if is_enabled('sonde') %} is-enabled{% endif %}" data-toggle-card data-nonadsb>
         <div class="ui-toggle-card-head">
           <div>
-            <label class="ui-toggle-card-title" for="is_sonde_feeder">SONDE</label>
+            <label class="ui-toggle-card-title" for="sonde">SONDE</label>
             <p class="ui-toggle-card-sub">Weather balloon radiosondes</p>
           </div>
           <label class="ui-switch">
-            <input type="checkbox" role="switch" class="data-type-toggle" name="is_sonde_feeder" id="is_sonde_feeder"
-                   {% if is_enabled('is_sonde_feeder') %}checked{% endif %}>
+            <input type="checkbox" role="switch" class="data-type-toggle" name="sonde" id="sonde"
+                   {% if is_enabled('sonde') %}checked{% endif %}>
           </label>
         </div>
       </div>
