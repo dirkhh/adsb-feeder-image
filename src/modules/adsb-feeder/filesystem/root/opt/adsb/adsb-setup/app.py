@@ -2843,6 +2843,14 @@ class AdsbIm:
             self._d.env_by_tags("uat978").list_set(0, False)
         else:
             print_err("no action on ADS-B functions")
+        # when a multi-decoder group toggle is turned off on Basic Setup, make sure
+        # its hidden inner decoders are turned off too
+        if not self._d.is_enabled("is_acars_feeder"):
+            for tag in ("acarsdec", "acarsdec2", "dumpvdl2"):
+                self._d.env_by_tags(tag).value = False
+        if not self._d.is_enabled("is_hfdl_feeder"):
+            for tag in ("dumphfdl", "hfdlobserver"):
+                self._d.env_by_tags(tag).value = False
         # these two are a 1:1 map, so we can just enable them
         # the rest are controlled by their individual checkboxes which are
         # already propagagted
