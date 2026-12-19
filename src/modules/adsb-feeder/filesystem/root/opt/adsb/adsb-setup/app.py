@@ -304,6 +304,50 @@ class AdsbIm:
             ["radarvirtuel", "RadarVirtuel", "https://www.radarvirtuel.com/", [""], 1],
         ]
 
+        # fmt: off
+        self.acars_aggregators: list[tuple[str, str, str]] = [
+            ("feed_acars_adsbitalia", "ADSBItalia", "https://adsbitalia.it/acars.html"),
+            ("feed_acars_airframes", "Airframes.io", "https://airframes.io/"),
+            ("feed_acars_acarsdrama", "AcarsDrama", "https://acarsdrama.com/"),
+            ("feed_acars_adsblol", "adsb.lol", "https://www.adsb.lol/docs/open-data/aircraft-data-links/"),
+            ("feed_acars_avdelphi", "AVDelphi", "https://avdelphi.com/"),
+            ("feed_acars_flightdeck", "FlightDeck", "https://www.tryflightdeck.com/"),
+            ("feed_acars_avioadsb", "AvioADSB", "https://avioadsb.org/acars"),
+            ("feed_acars_squawk", "Squawk", "https://getsquawk.app/"),
+        ]
+        self.ais_aggregators: list[tuple[str, str, str]] = [
+            ("ais_feed_airframes", "Airframes.io", "https://airframes.io/"),
+            ("ais_feed_aiscatcher", "AIS Catcher", "https://aiscatcher.org/"),
+            ("ais_feed_adsbnetwork", "ADSB-Network (RadarVirtuel)", "https://ais.adsbnetwork.com/"),
+            ("ais_feed_adsbitalia", "ADSBItalia", "https://adsbitalia.it/marine/"),
+            ("ais_feed_aiscommons", "AIS Commons", "https://aiscommons.org/"),
+            ("ais_feed_aisfriends", "AIS Friends", "https://aisfriends.com/"),
+            ("ais_feed_aishub", "AISHub", "https://www.aishub.net/"),
+            ("ais_feed_aistrail", "AIS Trail", "https://aistrail.com/"),
+            ("ais_feed_aisaprsfi", "APRS.fi", "https://aprs.fi/"),
+            ("ais_feed_gangway", "Gangway AIS", "https://gangwayais.com/"),
+            ("ais_feed_ais_hpradar", "HPRadar", "https://sea.hpradar.com/"),
+            ("ais_feed_mlatuk", "mlat.uk", "https://www.mlat.uk/contribute#ais"),
+            ("ais_feed_openwaters", "Open Waters", "https://openwaters.io/ais/"),
+            ("ais_feed_pelyr", "Pelyr", "https://pelyr.com/"),
+            ("ais_feed_sdrmap", "sdrmap", "https://sdrmap.org/"),
+            ("ais_feed_ulsterradar", "UlsterRadar", "https://ulsterradar.com/"),
+            ("ais_feed_aisvesseltracker", "AisVesselTracker", "https://aisvesseltracker.com/"),
+            ("ais_feed_arksignal", "ArkSignal", "https://arksignal.net/"),
+            ("ais_feed_marinetraffic", "MarineTraffic", "https://www.marinetraffic.com/"),
+            ("ais_feed_mastchain", "MastChain", "https://app.mastchain.io/"),
+            ("ais_feed_myshiptracking", "MyShipTracking", "https://www.myshiptracking.com/"),
+            ("ais_feed_boatbeacon", "pocketmariner / BoatBeacon", "https://pocketmariner.com/"),
+            ("ais_feed_sannetwork", "SanNetwork", "https://www.sannetwork.net/"),
+            ("ais_feed_shipfinder", "shipfinder", "https://shipfinder.co/about"),
+            ("ais_feed_shippingexplorer", "ShippingExplorer", "https://www.shippingexplorer.net/"),
+            ("ais_feed_shipxplorer", "ShipXplorer", "https://www.shipxplorer.com/"),
+            ("ais_feed_skydex", "Skydex", "https://skydex.online/"),
+            ("ais_feed_telltale", "Telltale", "https://telltaleapp.ca/"),
+            ("ais_feed_vesselfinder", "VesselFinder", "https://stations.vesselfinder.com/"),
+            ("ais_feed_vesseltracker", "VesselTracker", "https://www.vesseltracker.com/en/static/antenna-partner.html"),
+        ]
+        # fmt: on
         self.agg_matrix = None
         self.agg_structure = []
         self.last_cache_agg_status = 0.0
@@ -5104,10 +5148,23 @@ class AdsbIm:
             len([sdr for sdr in self._sdrdevices.sdrs if sdr.purpose in ["1090", "1090_2", "978"]]) > 0
             or self._d.env_by_tags("remote_sdr").valuestr
         )
+        acars_enabled = any(self._d.is_enabled(tag) for tag in ("acarsdec", "acarsdec2", "dumpvdl2"))
+        enabled_acars_aggs = (
+            [(name, url) for tag, name, url in self.acars_aggregators if self._d.list_is_enabled([tag], idx=0)]
+            if acars_enabled
+            else []
+        )
+        enabled_ais_aggs = (
+            [(name, url) for tag, name, url in self.ais_aggregators if self._d.list_is_enabled([tag], idx=0)]
+            if self._d.is_enabled("shipfeeder")
+            else []
+        )
         return render_template(
             "index.html",
             aggregators=self.agg_structure,
             agg_tables=list({entry[4] for entry in self.agg_structure}),
+            acars_aggregators=enabled_acars_aggs,
+            ais_aggregators=enabled_ais_aggs,
             local_address=local_address,
             tailscale_address=self.tailscale_address,
             zerotier_address=self.zerotier_address,

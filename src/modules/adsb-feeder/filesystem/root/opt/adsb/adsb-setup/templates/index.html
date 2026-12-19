@@ -140,6 +140,10 @@
   {% endif %}
   <div class="col-12 {% if (aggregators | length) == 0 %} d-none {% endif %}">
     <h4>You are feeding</h4>
+    <div class="ui-feed-head mt-2">
+      <h5 class="ui-feed-title">ADS-B / UAT</h5>
+      <span class="ui-feed-count">{{ aggregators | length }} enabled</span>
+    </div>
     <div class="row small">
       {% for tc in agg_tables %}
       <div class="col-12 {% if num_micro_sites < 4 %}col-md-6{% endif %}" style="overflow-x: auto; margin-left: 0em; padding-left: 0;">
@@ -236,6 +240,37 @@
       </div>
     </div>
   </div>
+  {% if (acars_aggregators | length) > 0 or (ais_aggregators | length) > 0 %}
+  <div class="col-12 mt-1">
+    {% if (aggregators | length) == 0 %}
+    <h4 class="mb-3">You are feeding</h4>
+    {% endif %}
+    {% macro feed_chip_section(title, items) %}
+    <div class="ui-feed-section">
+      <div class="ui-feed-head">
+        <h5 class="ui-feed-title">{{ title }}</h5>
+        <span class="ui-feed-count">{{ items | length }} enabled</span>
+      </div>
+      <div class="ui-feed-grid">
+        {% for name, url in items %}
+        <a class="ui-feed-chip" href="{{ url }}" target="_blank" rel="noopener">
+          <span class="ui-feed-dot" aria-hidden="true"></span>
+          <span class="text-truncate">{{ name }}</span>
+          <span class="ui-feed-chip-ext" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endmacro %}
+    {% if (acars_aggregators | length) > 0 %}
+    {{ feed_chip_section("ACARS / VDL2 / HFDL", acars_aggregators) }}
+    {% endif %}
+    {% if (ais_aggregators | length) > 0 %}
+    {{ feed_chip_section("AIS", ais_aggregators) }}
+    {% endif %}
+    <p class="ui-feed-note mb-3">Enabled for feeding — live status reporting is not yet available for ACARS / AIS.</p>
+  </div>
+  {% endif %}
   {% if not widget_mode %}
   <div class="col-12 mb-4 {% if env_value_by_tag('aggregator_choice') in ['micro', 'nano'] %} d-none {% endif %}">
     <div class "small">
@@ -244,7 +279,7 @@
           To configure aggregators, select a target MicroSite at the top of the page and select the Data Sharing menu.
         {% endif %}
       {% else %}
-        {% if ((aggregators | length) > 0) or (is_enabled('acarshub') and is_enabled('acars_aggregators_chosen')) or (is_enabled('shipfeeder') and is_enabled('ais_aggregators_chosen')) %}
+        {% if ((aggregators | length) > 0) or ((acars_aggregators | length) > 0) or ((ais_aggregators | length) > 0) or (is_enabled('acarshub') and is_enabled('acars_aggregators_chosen')) or (is_enabled('shipfeeder') and is_enabled('ais_aggregators_chosen')) %}
           Add or remove aggregators:
         {% else %}
           No aggregators configured. Add aggregators:
