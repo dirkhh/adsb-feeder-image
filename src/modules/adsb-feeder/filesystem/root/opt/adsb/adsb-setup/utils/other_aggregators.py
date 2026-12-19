@@ -498,7 +498,8 @@ class OpenSky(Aggregator):
 
         cmdline = (
             f"--rm -i --network adsb_im_bridge -e BEASTHOST=ultrafeeder -e LAT={safe_lat} "
-            f"-e LONG={safe_lon} -e ALT={safe_alt} -e OPENSKY_USERNAME={safe_user} {safe_docker_image}"
+            f"-e LONG={safe_lon} -e ALT={safe_alt} -e OPENSKY_USERNAME={safe_user} -e OPENSKY_REQUEST_SERIAL=true "
+            f"{safe_docker_image}"
         )
         output = self._docker_run_with_timeout(cmdline, 60.0)
         serial_match = re.search("Got a new serial number: ([-a-zA-Z0-9]*)", output)
