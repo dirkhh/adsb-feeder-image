@@ -1206,10 +1206,10 @@ select:not(.agg-input):focus {
   align-items: center;
   gap: 0.45rem;
   padding: 0.45rem 0.7rem;
-  background-color: var(--ui-surface);
-  border: 1px solid var(--ui-border);
+  background-color: var(--ui-surface-active);
+  border: 1px solid color-mix(in srgb, var(--ui-accent) 45%, var(--ui-border));
   border-radius: var(--ui-radius-sm);
-  color: var(--ui-text);
+  color: var(--ui-accent);
   font-size: 0.85rem;
   font-weight: 500;
   text-decoration: none !important;
@@ -1218,8 +1218,8 @@ select:not(.agg-input):focus {
 
 .ui-feed-chip:hover {
   border-color: var(--ui-accent);
-  background-color: var(--ui-surface-active);
-  color: var(--ui-accent);
+  background-color: var(--ui-accent-subtle);
+  color: var(--ui-accent-hover);
 }
 
 .ui-feed-dot {
@@ -1232,7 +1232,8 @@ select:not(.agg-input):focus {
 
 .ui-feed-chip-ext {
   margin-left: auto;
-  color: var(--ui-text-faint);
+  color: currentColor;
+  opacity: 0.65;
   display: inline-flex;
   flex-shrink: 0;
 }
