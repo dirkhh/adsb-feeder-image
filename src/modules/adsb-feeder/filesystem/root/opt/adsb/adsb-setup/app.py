@@ -3327,6 +3327,23 @@ class AdsbIm:
             else ""
         )
 
+        # If real initials were set after default CHANGEME-... IDs were saved (for example
+        # before initials were configured or via Advanced Setup), replace the placeholder prefix.
+        initials = str(self._d.env_by_tags("initials").list_get(0)).strip()
+        if initials not in ("", "CHANGEME"):
+            for id_tag in (
+                "acars_feed_id",
+                "acars_2_feed_id",
+                "vdl2_feed_id",
+                "hfdl_feed_id",
+                "hfdlobserver_feed_id",
+                "sonde_callsign",
+                "ais_station_name",
+            ):
+                id_env = self._d.env_by_tags(id_tag)
+                if id_env and str(id_env.value).startswith("CHANGEME-"):
+                    id_env.value = f"{initials}-{str(id_env.value)[len('CHANGEME-'):]}"
+
         if self._d.is_enabled("run_shipfeeder"):
             if self._d.env_by_tags("ais_station_name").value == "":
                 self._d.env_by_tags("ais_station_name").value = (

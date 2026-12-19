@@ -167,7 +167,8 @@
         </div>
         <div class="ui-toggle-card-body inner{% if not is_enabled('is_ais_feeder') %} d-none{% endif %}">
           <span class="ui-toggle-card-hint">Station ID</span>
-          <span>{% if env_value_by_tag('ais_station_name') != "" %}{{ env_value_by_tag('ais_station_name') }}{% else %}<span class="initials_class"></span>-<span class="airport_icao"></span>-AIS{% endif %}</span>
+          {% set ais_name = env_value_by_tag('ais_station_name') %}
+          <span>{% if ais_name.startswith('CHANGEME-') %}<span class="initials_class"></span>-{{ ais_name[9:] }}{% elif ais_name != "" %}{{ ais_name }}{% else %}<span class="initials_class"></span>-<span class="airport_icao"></span>-AIS{% endif %}</span>
         </div>
       </div>
 
