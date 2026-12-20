@@ -1244,6 +1244,48 @@ select:not(.agg-input):focus {
   color: var(--ui-text-muted);
 }
 
+/* ---- Stage 2 / Homepage Overview Cards ---- */
+.ui-home-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.ui-home-heading {
+  margin: 0 0 0.65rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ui-text);
+}
+
+.ui-home-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  overflow: hidden;
+}
+
+.ui-home-card > table {
+  margin-bottom: 0;
+  border-style: hidden;
+}
+
+.ui-home-card-chart {
+  padding: 0.85rem 1rem 0.65rem;
+}
+
+.ui-home-foot {
+  margin-top: auto;
+  margin-bottom: 0;
+  padding: 0.6rem 0.85rem;
+  border-top: 1px solid var(--ui-border);
+  background-color: var(--ui-surface-subtle);
+  font-size: 0.82rem;
+  color: var(--ui-text-muted);
+}
+
 /* ---- Footer ---- */
 footer.ui-footer,
 footer {

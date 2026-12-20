@@ -88,13 +88,16 @@
     Position / Message rate: <a {% if env_value_by_tag('aggregator_choice') != 'nano' %} href="/stats_0/" {% endif %}><span id="{% if not is_enabled('stage2') %}mf_status_0{% endif %}"></span> &mdash;
       <span id="{% if not is_enabled('stage2') %}mf_stats_0{% endif %}"></span></a>
   </div>
-  <div class="col-12 mb-3 {% if not is_enabled('stage2') %} d-none {% endif %}">
-    <h5>You are running as Stage 2 feeder</h5>
-    <div class="col-12 mb-3">{% if env_value_by_tag('num_micro_sites') == 0 %}No micro feeder sites configured, yet.
-      Please do so on the <a href={{ url_for('stage2') }}>Stage 2 Setup page</a>.{% else %}
-      <div class="row">
-        <div class="col-xl-5 col-lg-6 col-12">
-          <table class="table table-bordered table-sm lh-1 w-auto table-striped">
+  <div class="col-12 mb-4 {% if not is_enabled('stage2') %} d-none {% endif %}">
+    {% if env_value_by_tag('num_micro_sites') == 0 %}
+    <h5 class="ui-home-heading">You are running as Stage 2 feeder</h5>
+    <p class="mb-0">No micro feeder sites configured, yet. Please do so on the <a href={{ url_for('stage2') }}>Stage 2 Setup page</a>.</p>
+    {% else %}
+    <div class="row g-4 align-items-stretch">
+      <div class="col-xl-5 col-lg-6 col-12 ui-home-col">
+        <h5 class="ui-home-heading">You are running as Stage 2 feeder</h5>
+        <div class="ui-home-card flex-grow-1">
+          <table class="table table-bordered table-sm lh-1 w-100 table-striped mb-0">
             <thead>
               <th class="text-center" scope="col">#</th>
               <th class="text-center" scope="col">Name</th>
@@ -117,23 +120,24 @@
               {% endfor %}
             </tbody>
           </table>
+          <p class="ui-home-foot">Configure micro feeders on the <a href={{ url_for('stage2') }}>Stage 2 Setup page</a>.</p>
         </div>
-        <div class="col-lg-6 col-12">
-          {% if is_enabled('stage2') %}
-          <div style="position: relative; width: 100%; height: 100%;" id="chart-wrapper">
-            <canvas id="plane-history-chart"></canvas>
-          </div>
-          {% endif %}
+      </div>
+      <div class="col-xl-7 col-lg-6 col-12 ui-home-col">
+        {% if is_enabled('stage2') %}
+        <h5 class="ui-home-heading" id="plane-history-title">Statistics</h5>
+        <div class="ui-home-card ui-home-card-chart flex-grow-1" id="chart-wrapper" style="position: relative; width: 100%; min-height: 240px;">
+          <canvas id="plane-history-chart"></canvas>
         </div>
-        <div class="col-12">
-          Configure micro feeders on the <a href={{ url_for('stage2') }}>Stage 2 Setup page</a>.
-        </div>
-      </div>{% endif %}
+        {% endif %}
+      </div>
     </div>
+    {% endif %}
   </div>
   {% if not is_enabled('stage2') and adsb %}
-  <div class="col-xl-5 col-lg-6 col-md-8 col-sm-10 col-12">
-    <div style="position: relative; width: 100%; height: 100%;" id="chart-wrapper">
+  <div class="col-xl-5 col-lg-6 col-md-8 col-sm-10 col-12 mb-3 ui-home-col">
+    <h5 class="ui-home-heading" id="plane-history-title">Statistics</h5>
+    <div class="ui-home-card ui-home-card-chart" id="chart-wrapper" style="position: relative; width: 100%;">
       <canvas id="plane-history-chart"></canvas>
     </div>
   </div>
@@ -654,6 +658,13 @@
     }
 
     function createChart(todayString, ar, len) {
+      const titleEl = document.getElementById("plane-history-title");
+      if (titleEl) {
+        titleEl.textContent = `Statistics ending ${todayString} (UTC)`;
+      }
+      const styles = getComputedStyle(document.documentElement);
+      const textMuted = styles.getPropertyValue("--ui-text-muted").trim() || "#64748b";
+      const borderColor = styles.getPropertyValue("--ui-border").trim() || "#e2e8f0";
       chart = new Chart(chartContext, {
         type: 'line',
         data: {
@@ -663,11 +674,7 @@
         options: {
           plugins: {
             title: {
-              display: true,
-              text: `Statistics ending ${todayString} (UTC)`,
-              font: {
-                size: 18,
-              }
+              display: false,
             },
             legend: {
               display: (len > 1),
@@ -699,6 +706,7 @@
                 ci.update();
               },
               labels: {
+                color: textMuted,
                 boxWidth: 20,
                 useBorderRadius: true,
                 borderRadius: 2
@@ -707,8 +715,14 @@
           },
           aspectRatio: ar,
           scales: {
+            x: {
+              ticks: { color: textMuted },
+              grid: { color: borderColor }
+            },
             y: {
-              beginAtZero: true
+              beginAtZero: true,
+              ticks: { color: textMuted },
+              grid: { color: borderColor }
             }
           }
         }
