@@ -124,6 +124,10 @@ if ! which lsusb &> /dev/null; then
     missing+="usbutils "
 fi
 
+if ! which rtl_eeprom &> /dev/null; then
+    missing+="rtl-sdr "
+fi
+
 if [[ $missing != "" ]] ; then
 	inst=""
         [ "$distro" == "fedora" ] && inst="dnf install -y"
