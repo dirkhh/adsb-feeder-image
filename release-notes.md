@@ -8,6 +8,7 @@ Changes since v3.0.16
 - aggregators: add Squawk
 - aggregators: add FRL Radar
 - aggregators: add Koluje
+- aggregators: add Crosswind
 - aggregators: fix AirNav Radar status
 - aggregators: AvioADSB now takes MLAT data
 - persist RV station ID and UUID (that could get lost earlier, potentially leading to stranded feeders)
