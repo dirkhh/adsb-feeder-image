@@ -445,6 +445,16 @@ class Data:
             mlat_config="",
             policy="https://getsquawk.app/privacy",
         ),
+        NetConfig(
+            identifier="crosswind",
+            name="Crosswind",
+            website="https://crosswind.one/",
+            links=["https://crosswind.one/feed#<ULTRAFEEDER_CROSSWIND_UUID>"],
+            ordinal=240,
+            adsb_config="adsb,feed.crosswind.one,30004,beast_reduce_plus_out",
+            mlat_config="",
+            policy="https://crosswind.one/privacy",
+        ),
     ]
 
     # load custom aggregators from csv file

@@ -44,6 +44,7 @@ These ADS-B aggregators are also supported:
 - [airplanes.live](https://airplanes.live)
 - [AVDelphi](https://www.avdelphi.com)
 - [AvioADSB](https://avioadsb.org/)
+- [Crosswind](https://crosswind.one/)
 - [Dataero](https://dataero.eu/)
 - [FlightAware](https://flightaware.com)
 - [FlightDeck](https://www.tryflightdeck.com/)
