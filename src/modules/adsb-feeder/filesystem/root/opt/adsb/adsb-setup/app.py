@@ -143,6 +143,8 @@ class AdsbIm:
         self.local_address = ""
         self.local_dev = ""
         self._global_name_update_lock = threading.Lock()
+        self._global_name_failures: int = 0
+        self._global_name_backoff_until: float = 0.0
 
         # Add authentication check before each request
         @self.app.before_request
@@ -2624,8 +2626,27 @@ class AdsbIm:
             # Always release the lock, even if there was an error or timeout
             self._global_name_update_lock.release()
 
+    def _reset_global_name_backoff(self) -> None:
+        self._global_name_failures = 0
+        self._global_name_backoff_until = 0.0
+
+    def _record_global_name_failure(self) -> int:
+        self._global_name_failures += 1
+        exponent = min(self._global_name_failures - 1, 10)
+        base_delay = min(10 * 60 * (2**exponent), 12 * 3600)
+        delay = int(base_delay * random.uniform(0.9, 1.1))
+        self._global_name_backoff_until = time.monotonic() + delay
+        return delay
+
     def _update_global_name_locked(self, force_update):
         print_err(f"update_global: _update_global_name_locked()", level=8)
+        now = time.monotonic()
+        if not force_update and now < self._global_name_backoff_until:
+            print_err(
+                f"update_global: in backoff ({int(self._global_name_backoff_until - now)}s remaining), skipping",
+                level=8,
+            )
+            return
 
         def is_rfc1918_private_ip(ip_str: str) -> bool:
             try:
@@ -2690,6 +2711,7 @@ class AdsbIm:
             or force_update
             or self._d.env_by_tags("fqdn_cert_state").value == "initiated"
         ):
+            self._reset_global_name_backoff()
             print_err(f"update_global: no update needed", level=8)
             return
 
@@ -2746,19 +2768,28 @@ class AdsbIm:
         # just in case...
         global_name, status_code = generic_get_json(url, data=json.dumps(data), timeout=300.0)
         if status_code != 200:
-            print_err(f"error retrieving global name: {status_code} {global_name}")
+            delay = self._record_global_name_failure()
+            print_err(f"error retrieving global name: {status_code} {global_name} (backing off for {delay}s)")
             return
 
         if not global_name or not isinstance(global_name, Dict):
             if site_name == "firstboot":
                 print_err("sent firstboot ping")
+                self._reset_global_name_backoff()
             else:
-                print_err(f"unexpected return value for global name: {global_name}")
+                delay = self._record_global_name_failure()
+                print_err(f"unexpected return value for global name: {global_name} (backing off for {delay}s)")
             return
 
         print_err(f"Received global_name data {global_name}")
-        fqdn = global_name.get("fqdn", "")
+        raw_fqdn = global_name.get("fqdn")
+        fqdn = raw_fqdn.strip() if isinstance(raw_fqdn, str) else ""
         if fqdn == "":
+            if site_name == "firstboot":
+                self._reset_global_name_backoff()
+            else:
+                delay = self._record_global_name_failure()
+                print_err(f"empty or invalid fqdn in global name response (backing off for {delay}s)")
             return
 
         # Update environment values
@@ -2807,7 +2838,18 @@ class AdsbIm:
         else:
             print_err("global name update finished, no change needed")
 
+        self._reset_global_name_backoff()
+
     def update_global_name(self, force_update: bool = False):
+        now = time.monotonic()
+        backoff_until = self._global_name_backoff_until
+        if not force_update and now < backoff_until:
+            print_err(
+                f"Global name update in backoff ({int(backoff_until - now)}s remaining), skipping",
+                level=8,
+            )
+            return
+
         # Run in a background thread to avoid blocking the main application
 
         worker_thread = threading.Thread(
