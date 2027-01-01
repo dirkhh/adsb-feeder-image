@@ -1,5 +1,6 @@
 Changes since v3.0.16
 =======
+- aggregators: add Airfleets RADAR
 - UI: complete redesign
 - UI: better notification when SDRs don't match the enabled protocols
 - UI: show the enabled non-ADS-B aggregators (if any) on the feeder homepage
