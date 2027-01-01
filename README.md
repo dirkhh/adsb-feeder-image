@@ -41,6 +41,7 @@ These ADS-B aggregators are also supported:
 - [ADSBHub](https://adsbhub.org)
 - [ADSBiq](https://adsbiq.com/)
 - [AirNav Radar](https://www.airnavradar.com)
+- [Airfleets RADAR](https://radar.airfleets.net/)
 - [airplanes.live](https://airplanes.live)
 - [AVDelphi](https://www.avdelphi.com)
 - [AvioADSB](https://avioadsb.org/)
