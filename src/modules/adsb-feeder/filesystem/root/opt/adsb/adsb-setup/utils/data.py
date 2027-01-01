@@ -455,6 +455,16 @@ class Data:
             mlat_config="",
             policy="https://crosswind.one/privacy",
         ),
+        NetConfig(
+            identifier="airfleets",
+            name="Airfleets RADAR",
+            website="https://radar.airfleets.net/",
+            links=[""],
+            ordinal=241,
+            adsb_config="adsb,feed.airfleets.net,30014,beast_reduce_plus_out",
+            mlat_config="",
+            policy="",
+        ),
     ]
 
     # load custom aggregators from csv file
