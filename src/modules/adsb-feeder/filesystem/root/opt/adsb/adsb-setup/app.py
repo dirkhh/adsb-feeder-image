@@ -143,6 +143,7 @@ class AdsbIm:
         self.local_address = ""
         self.local_dev = ""
         self._global_name_update_lock = threading.Lock()
+        self._transfer_lock = threading.Lock()
 
         # Add authentication check before each request
         @self.app.before_request
@@ -1819,6 +1820,41 @@ class AdsbIm:
         )
 
     def micro_settings(self):
+        # Discovery must not disclose station IDs, site coordinates or keys.
+        # A Stage 2 import uses a short-lived capability rather than a web session.
+        code = request.headers.get("X-Stage2-Code", "")
+        with self._transfer_lock:
+            authorized = self._consume_transfer_code(code)
+        if not authorized:
+            response = make_response({"pairing_required": True}, 403)
+            response.headers["X-Stage2-Pairing"] = "required"
+            # The settings code does not sign the caller in to the backup endpoint.
+            if self._auth.is_enabled():
+                response.headers["X-Stage2-Full-Import"] = "login-required"
+        else:
+            response = make_response(self._micro_settings_payload())
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @staticmethod
+    def _consume_transfer_code(code):
+        if not re.fullmatch(r"[0-9a-f]{32}", code):
+            return False
+        path = pathlib.Path(get_adsb_base_dir()) / ".stage2-code"
+        try:
+            with path.open("rb") as stream:
+                metadata = os.fstat(stream.fileno())
+                if metadata.st_mode & 0o077 or not 0 <= time.time() - metadata.st_mtime < 300:
+                    return False
+                if not secrets.compare_digest(stream.read(34).strip(), code.encode()):
+                    return False
+                # An overlapping request must also win the unlink before returning data.
+                path.unlink()
+                return True
+        except OSError:
+            return False
+
+    def _micro_settings_payload(self):
         microsettings = {}
         for e in self._d._env:
             for t in self.microfeeder_setting_tags:
@@ -1832,9 +1868,7 @@ class AdsbIm:
         microsettings["mf_version"] = self._d.env_by_tags("base_version").value
         # ensure forward/backward compatibility with lng/lon change
         microsettings["lng"] = microsettings["lon"]
-        response = make_response(json.dumps(microsettings))
-        response.headers.add("Access-Control-Allow-Origin", "*")
-        return response
+        return microsettings
 
     def generate_agg_structure(self):
         aggregators = copy.deepcopy(self.all_aggregators)
@@ -2050,7 +2084,32 @@ class AdsbIm:
             name += "_"
         return name
 
-    def get_base_info(self, n, do_import=False):
+    @staticmethod
+    def _fetch_micro_settings(ip, port, transfer_code):
+        headers = {}
+        if transfer_code:
+            if not re.fullmatch(r"[0-9a-f]{32}", transfer_code):
+                return None, port
+            headers["X-Stage2-Code"] = transfer_code
+        for candidate in dict.fromkeys([port, "1099"]):
+            try:
+                url = f"http://{ip}:{candidate}/api/micro_settings"
+                response = requests.get(url, headers={}, timeout=2.0, allow_redirects=False)
+                if response.status_code == 403 and response.headers.get("X-Stage2-Pairing") == "required":
+                    if not transfer_code:
+                        return None, candidate
+                    response = requests.get(url, headers=headers, timeout=2.0, allow_redirects=False)
+                    if response.status_code != 200:
+                        return None, candidate
+                if response.status_code == 200:
+                    settings = response.json()
+                    if isinstance(settings, dict) and "mf_version" in settings:
+                        return settings, candidate
+            except (requests.RequestException, ValueError):
+                continue
+        return None, port
+
+    def get_base_info(self, n, do_import=False, transfer_code=""):
         mf_ip = self._d.env_by_tags("mf_ip").list_get(n)
         port = self._d.env_by_tags("mf_port").list_get(n)
         if not port:
@@ -2059,27 +2118,23 @@ class AdsbIm:
 
         print_err(f"getting info from {ip}:{port} with do_import={do_import}", level=8)
         timeout = 2.0
-        # try:
         if do_import:
-            micro_settings, status = generic_get_json(f"http://{ip}:{port}/api/micro_settings", timeout=timeout)
-            print_err(f"micro_settings API on {ip}:{port}: {status}, {micro_settings}")
-            if status != 200 or micro_settings == None:
-                # maybe we're running on 1099?
-                port = "1099"
-                micro_settings, status = generic_get_json(f"http://{ip}:{port}/api/micro_settings", timeout=timeout)
-                print_err(f"micro_settings API on {ip}:{port}: {status}, {micro_settings}")
-
-            if status == 200 and micro_settings != None:
-                for key, value in micro_settings.items():
-                    # when getting values from a microfeeder older than v2.1.3
-                    if key == "lng":
-                        key = "lon"
-                    if key not in self.microfeeder_setting_tags:
-                        continue
-                    tags = key.split("--")
-                    e = self._d.env_by_tags(tags)  # type: ignore
-                    if e:
-                        e.list_set(n, value)
+            if mf_ip in ("local", "local2"):
+                micro_settings = self._micro_settings_payload()
+            else:
+                micro_settings, port = self._fetch_micro_settings(ip, port, transfer_code)
+                if micro_settings is None:
+                    return False
+            for key, value in micro_settings.items():
+                # when getting values from a microfeeder older than v2.1.3
+                if key == "lng":
+                    key = "lon"
+                if key not in self.microfeeder_setting_tags:
+                    continue
+                tags = key.split("--")
+                e = self._d.env_by_tags(tags)  # type: ignore
+                if e:
+                    e.list_set(n, value)
         base_info, status = generic_get_json(f"http://{ip}:{port}/api/base_info", timeout=timeout)
         if (status != 200 or base_info == None) and port == "80":
             # maybe we're running on 1099?
@@ -2189,7 +2244,13 @@ class AdsbIm:
                         print_err(f"failed to check micro_settings from remote feeder {ip}")
                         json_dict["micro_settings"] = False
                     else:
-                        if response.status_code == 200:
+                        if response.status_code == 403 and response.headers.get("X-Stage2-Pairing") == "required":
+                            json_dict["micro_settings"] = True
+                            json_dict["pairing_required"] = True
+                            json_dict["history_requires_login"] = (
+                                response.headers.get("X-Stage2-Full-Import") == "login-required"
+                            )
+                        elif response.status_code == 200:
                             # ok, we have a recent adsb.im version
                             json_dict["micro_settings"] = True
                         else:
@@ -2290,6 +2351,7 @@ class AdsbIm:
         do_import=False,
         do_restore=False,
         micro_data=None,  # mutable default {} is shared across calls
+        transfer_code="",
     ):
         if micro_data is None:
             micro_data = {}
@@ -2332,7 +2394,7 @@ class AdsbIm:
             return (True, "")
 
         # now let's see if we can get the data from the micro feeder
-        if self.get_base_info(n + 1, do_import=do_import):
+        if self.get_base_info(n + 1, do_import=do_import, transfer_code=transfer_code):
             print_err(f"added new micro site {self._d.env_by_tags('site_name').list_get(n + 1)} at {key}")
             n += 1
             self._d.env_by_tags("num_micro_sites").value = n
@@ -2343,6 +2405,8 @@ class AdsbIm:
         else:
             # oh well, remove the IP address
             self._d.env_by_tags("mf_ip").list_remove()
+            if do_import:
+                return (False, "import failed. Check the feeder address and generate a fresh transfer code")
             return (False, "unable to get base info from micro feeder")
 
         self._d.env_by_tags(["uat978", "is_enabled"]).list_set(n, uat)
@@ -3798,6 +3862,8 @@ class AdsbIm:
         seen_go = False
         next_url = None
         for key, value in form.items():
+            if key == "stage2_transfer_code":
+                continue
             emptyStringPrint = "''"
             print_err(f"handling {key} -> {emptyStringPrint if value == '' else value}")
             # this seems like cheating... let's capture all of the submit buttons
@@ -3838,6 +3904,7 @@ class AdsbIm:
                         do_import=do_import,
                         do_restore=do_restore,
                         micro_data=micro_data,
+                        transfer_code=form.get("stage2_transfer_code", "").strip(),
                     )
                     if status:
                         print_err("successfully added new micro site")
@@ -4613,6 +4680,17 @@ class AdsbIm:
 
     @check_restart_lock
     def systemmgmt(self):
+        if request.method == "POST" and request.headers.get("X-Stage2-Request") == "create":
+            # A disabled login must never count as proof of ownership.
+            if not self._auth.is_enabled() or not self._auth.is_authenticated():
+                return make_response("", 403)
+            code = secrets.token_hex(16)
+            base = pathlib.Path(get_adsb_base_dir())
+            with self._transfer_lock:
+                with tempfile.NamedTemporaryFile(dir=base, delete=False) as temporary:
+                    temporary.write(code.encode())
+                os.replace(temporary.name, base / ".stage2-code")
+            return Response(code, mimetype="text/plain", headers={"Cache-Control": "no-store"})
         if request.method == "POST":
             return self.update()
         tailscale_running = False

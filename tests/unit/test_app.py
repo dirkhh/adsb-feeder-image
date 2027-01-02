@@ -4,12 +4,10 @@ Tests for the main Flask application (app.py)
 Refactored to use Flask integration testing with test_client()
 instead of heavy mocking and direct method calls.
 """
-import pytest
-from unittest.mock import patch, MagicMock, mock_open
 import json
-import tempfile
-from pathlib import Path
+from unittest.mock import MagicMock, patch
 
+import pytest
 from app import AdsbIm
 
 
@@ -361,10 +359,102 @@ class TestAdsbImApiRoutes:
         assert response.status_code in [200, 500]
 
     def test_micro_settings_api(self):
-        """Test micro_settings API endpoint"""
-        response = self.client.get('/api/micro_settings')
-        # API should return JSON or error
-        assert response.status_code in [200, 500]
+        response = self.client.get('/api/micro_settings', headers={'Origin': 'https://example.org'})
+        assert response.status_code == 403
+        assert response.get_json() == {'pairing_required': True}
+        assert 'Access-Control-Allow-Origin' not in response.headers
+        assert response.headers['Cache-Control'] == 'no-store'
+
+    @pytest.mark.parametrize("login_enabled", [True, False])
+    def test_discovery_reports_history_login_separately_from_pairing(self, login_enabled):
+        with patch.object(self.adsb_im, '_auth') as auth:
+            auth.is_enabled.return_value = login_enabled
+            auth.is_authenticated.return_value = True
+            probe = self.client.get('/api/micro_settings')
+        assert probe.status_code == 403
+        responses = [
+            MagicMock(status_code=200, json=lambda: {'name': 'micro'}),
+            MagicMock(status_code=probe.status_code, headers=probe.headers),
+        ]
+        with patch('app.requests.get', side_effect=responses):
+            response = self.client.get('/api/check_remote_feeder/192.168.1.100')
+        data = json.loads(response.data)
+        assert data['micro_settings'] and data['pairing_required']
+        assert data['history_requires_login'] is login_enabled
+
+    def test_stage2_code_requires_owner(self, tmp_path):
+        self.adsb_im._system._restart.lock.locked.return_value = False
+        headers = {'X-Stage2-Request': 'create'}
+        with patch('app.get_adsb_base_dir', return_value=tmp_path), patch.object(self.adsb_im, '_auth') as auth:
+            auth.is_enabled.return_value = False
+            auth.is_authenticated.return_value = True
+            assert self.client.post('/systemmgmt', headers=headers).status_code == 403
+            auth.is_enabled.return_value = True
+            auth.is_authenticated.return_value = False
+            assert self.client.post('/systemmgmt', headers=headers).status_code == 302
+            assert not (tmp_path / '.stage2-code').exists()
+            auth.is_authenticated.return_value = True
+            response = self.client.post('/systemmgmt', headers=headers)
+            assert response.status_code == 200
+            assert response.headers['Cache-Control'] == 'no-store'
+            assert AdsbIm._consume_transfer_code(response.get_data(as_text=True))
+
+    def test_one_time_stage2_transfer(self, tmp_path):
+        code = 'a' * 32
+        path = tmp_path / '.stage2-code'
+        path.write_text(code + '\n')
+        path.chmod(0o600)
+        payload = {'mf_version': 'test', 'openflight--ultrafeeder--uuid': 'private', 'other--ultrafeeder--uuid': 'other'}
+
+        def transfer(url, headers, timeout, allow_redirects):
+            assert not allow_redirects
+            response = self.client.get('/api/micro_settings', headers=headers)
+            assert 'Access-Control-Allow-Origin' not in response.headers
+            return MagicMock(status_code=response.status_code, headers=response.headers, json=response.get_json)
+
+        with patch('app.get_adsb_base_dir', return_value=tmp_path), \
+             patch.object(self.adsb_im, '_micro_settings_payload', return_value=payload) as export, \
+             patch('app.requests.get', side_effect=transfer):
+            fetch = self.adsb_im._fetch_micro_settings
+            assert fetch('test', '80', 'b' * 32)[0] is None
+            export.assert_not_called()
+            assert fetch('test', '80', code)[0] == payload
+            assert fetch('test', '80', code)[0] is None
+            export.assert_called_once()
+            assert not path.exists()
+
+    def test_transfer_code_expiry_and_permissions(self, tmp_path):
+        path = tmp_path / '.stage2-code'
+        code = 'c' * 32
+        path.write_text(code)
+        path.chmod(0o644)
+        with patch('app.get_adsb_base_dir', return_value=tmp_path):
+            assert not AdsbIm._consume_transfer_code(code)
+            path.chmod(0o600)
+            with patch('app.time.time', return_value=path.stat().st_mtime + 301):
+                assert not AdsbIm._consume_transfer_code(code)
+
+    def test_unrelated_forbidden_port_never_gets_code(self):
+        code = 'b' * 32
+        payload = {'mf_version': 'test'}
+        responses = [
+            MagicMock(status_code=403, headers={}),
+            MagicMock(status_code=403, headers={'X-Stage2-Pairing': 'required'}),
+            MagicMock(status_code=200, json=lambda: payload),
+        ]
+        with patch('app.requests.get', side_effect=responses) as get:
+            assert AdsbIm._fetch_micro_settings('test', '80', code) == (payload, '1099')
+            probe, retry, paired = get.call_args_list
+            assert probe.kwargs['headers'] == retry.kwargs['headers'] == {}
+            assert paired.args[0] == 'http://test:1099/api/micro_settings'
+            assert paired.kwargs['headers'] == {'X-Stage2-Code': code}
+
+    def test_legacy_transfer_fallback(self):
+        payload = {'mf_version': 'legacy', 'lng': 0}
+        with patch('app.requests.get', side_effect=[MagicMock(status_code=404),
+                   MagicMock(status_code=200, json=lambda: payload)]) as get:
+            assert AdsbIm._fetch_micro_settings('test', '80', '') == (payload, '1099')
+            assert get.call_args.kwargs['headers'] == {}
 
     def test_check_remote_feeder_api(self):
         """Test check_remote_feeder API endpoint"""
