@@ -10,6 +10,7 @@ Changes since v3.0.16
 - aggregators: add Koluje
 - aggregators: add Crosswind
 - aggregators: add OpenFlight
+- Stage 2: remote settings imports from upgraded micro feeders require a one-time code from System Management or SSH. Upgrade Stage 2 first.
 - aggregators: fix AirNav Radar status
 - aggregators: AvioADSB now takes MLAT data
 - persist RV station ID and UUID (that could get lost earlier, potentially leading to stranded feeders)

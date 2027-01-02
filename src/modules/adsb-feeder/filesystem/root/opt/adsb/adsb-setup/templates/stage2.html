@@ -217,6 +217,14 @@
         </div>
         <div id="mf_step2" class="d-none col-9">
           <div class="row gy-2">
+            <div class="col-12 d-none" id="stage2_pairing">
+              <label for="stage2_transfer_code">One-time transfer code for settings or full import</label>
+              <p>On the micro feeder, use Create Stage 2 transfer code in System Management when signed in, or run the command below over SSH. The code expires in five minutes.
+              Use only on a trusted network because the settings travel over HTTP. Manual setup needs no code.</p>
+              <code>sudo sh -c 'umask 077; openssl rand -hex 16 | tee /opt/adsb/.stage2-code'</code>
+              <input type="password" class="form-control" id="stage2_transfer_code" name="stage2_transfer_code"
+                     maxlength="32" autocomplete="off">
+            </div>
             <div id="mf_step2_import" class="col-3 d-none">
               <button type="submit" name="import_micro" value="go" class="btn btn-primary">Import Settings</button>
             </div>
@@ -365,6 +373,8 @@
           hide_spinner();
           console.log(data)
           if ('name' in data) {
+            $("#stage2_transfer_code").val("");
+            $("#stage2_pairing").toggleClass("d-none", !data.pairing_required);
             if ('micro_settings' in data && data['micro_settings'] == true) {
               $("#mf_step2_import").removeClass("d-none");
               $("#mf_step2_import_text").removeClass("d-none");

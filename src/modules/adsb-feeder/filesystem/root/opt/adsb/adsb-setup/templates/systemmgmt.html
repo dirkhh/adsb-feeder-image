@@ -152,6 +152,28 @@
       </div>
     </form>
   </div>
+  {% if env_value_by_tag('web_auth_enabled') %}
+  <div class="col-12">
+    <button type="button" class="btn btn-secondary" id="stage2_code">Create Stage 2 transfer code</button>
+    <p>Use once within five minutes to import this feeder's settings and keys on a trusted network.</p>
+    <code id="stage2_result" role="status"></code>
+    <script>
+      document.getElementById("stage2_code").onclick = async function () {
+        const output = document.getElementById("stage2_result");
+        output.textContent = "";
+        try {
+          const r = await fetch(location.pathname, {method: "POST", headers: {"X-Stage2-Request": "create"}, redirect: "error"});
+          const code = await r.text();
+          if (!r.ok || !/^[a-f0-9]{32}$/.test(code)) throw new Error();
+          output.textContent = code;
+          setTimeout(() => { if (output.textContent === code) output.textContent = ""; }, 300000);
+        } catch {
+          output.textContent = "Unable to create a code. Check your login.";
+        }
+      };
+    </script>
+  </div>
+  {% endif %}
   <!-- FULL_IMAGE_ONLY_START -->
   <div class="col-12 col-lg-6 {% if is_enabled('secure_image') %} d-none {% endif %}">
     <h5 class="mt-3">Wifi Hotspot</h5>
