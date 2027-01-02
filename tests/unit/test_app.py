@@ -4,12 +4,10 @@ Tests for the main Flask application (app.py)
 Refactored to use Flask integration testing with test_client()
 instead of heavy mocking and direct method calls.
 """
-import pytest
-from unittest.mock import patch, MagicMock, mock_open
 import json
-import tempfile
-from pathlib import Path
+from unittest.mock import MagicMock, patch
 
+import pytest
 from app import AdsbIm
 
 
@@ -366,6 +364,23 @@ class TestAdsbImApiRoutes:
         assert response.get_json() == {'pairing_required': True}
         assert 'Access-Control-Allow-Origin' not in response.headers
         assert response.headers['Cache-Control'] == 'no-store'
+
+    @pytest.mark.parametrize("login_enabled", [True, False])
+    def test_discovery_reports_history_login_separately_from_pairing(self, login_enabled):
+        with patch.object(self.adsb_im, '_auth') as auth:
+            auth.is_enabled.return_value = login_enabled
+            auth.is_authenticated.return_value = True
+            probe = self.client.get('/api/micro_settings')
+        assert probe.status_code == 403
+        responses = [
+            MagicMock(status_code=200, json=lambda: {'name': 'micro'}),
+            MagicMock(status_code=probe.status_code, headers=probe.headers),
+        ]
+        with patch('app.requests.get', side_effect=responses):
+            response = self.client.get('/api/check_remote_feeder/192.168.1.100')
+        data = json.loads(response.data)
+        assert data['micro_settings'] and data['pairing_required']
+        assert data['history_requires_login'] is login_enabled
 
     def test_stage2_code_requires_owner(self, tmp_path):
         self.adsb_im._system._restart.lock.locked.return_value = False

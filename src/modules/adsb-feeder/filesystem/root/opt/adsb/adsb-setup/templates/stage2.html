@@ -218,9 +218,11 @@
         <div id="mf_step2" class="d-none col-9">
           <div class="row gy-2">
             <div class="col-12 d-none" id="stage2_pairing">
-              <label for="stage2_transfer_code">One-time transfer code for settings or full import</label>
+              <label for="stage2_transfer_code">One-time transfer code for settings</label>
               <p>On the micro feeder, use Create Stage 2 transfer code in System Management when signed in, or run the command below over SSH. The code expires in five minutes.
               Use only on a trusted network because the settings travel over HTTP. Manual setup needs no code.</p>
+              <p>The code authorizes settings only. Full Import also copies history and graphs and requires web login
+                to be off on the micro feeder during import. For Full Import, generate the code over SSH.</p>
               <code>sudo sh -c 'umask 077; openssl rand -hex 16 | tee /opt/adsb/.stage2-code'</code>
               <input type="password" class="form-control" id="stage2_transfer_code" name="stage2_transfer_code"
                      maxlength="32" autocomplete="off">
@@ -230,6 +232,10 @@
             </div>
             <div id="mf_step2_import_text" class="col-9 d-none">Import settings for data sharing and some other
               options from the micro feeder.</div>
+            <div id="mf_history_login" class="col-12 d-none" role="status">
+              Full Import is unavailable because the micro feeder requires login to download history.
+              Use Import Settings to keep login enabled.
+            </div>
             <div id="mf_step2_full" class="col-3 d-none">
               <button type="submit" name="import_micro_full" value="go" class="btn btn-primary">Full Import</button>
             </div>
@@ -355,21 +361,23 @@
   });
   let feederCheck = 0;
   let checkedFeeder = null;
+  let pendingFeeder = null;
   function resetFeederCheck() {
     ++feederCheck;
     checkedFeeder = null;
+    pendingFeeder = null;
     $("#stage2_transfer_code").val("");
     $("#add_micro_feeder_name").text("");
     $("#mf_step1").removeClass("d-none");
     $("#mf_step2, #mf_step3, #stage2_pairing, #uat_div, #beast_reduce").addClass("d-none");
-    $("#mf_step2_import, #mf_step2_import_text, #mf_step2_full, #mf_step2_full_text").addClass("d-none");
+    $("#mf_step2_import, #mf_step2_import_text, #mf_step2_full, #mf_step2_full_text, #mf_history_login").addClass("d-none");
     $("#micro_uat").prop("checked", false);
     $("#micro_reduce").prop("checked", true);
     $("button[name^='import_micro']").prop("disabled", true);
     hide_spinner();
   }
   $("#add_micro_feeder_ip").on("input change", function() {
-    if (this.value !== checkedFeeder) resetFeederCheck();
+    if (this.value !== checkedFeeder && this.value !== pendingFeeder) resetFeederCheck();
   });
   const feederInput = document.getElementById("add_micro_feeder_ip");
   if (feederInput) {
@@ -391,6 +399,7 @@
     const check = feederCheck;
     let ip = $("#add_micro_feeder_ip").val()
     if (ip.length > 3) {
+      pendingFeeder = ip;
       show_spinner();
       let url = "/api/check_remote_feeder/" + ip;
       console.log("Accessing", url);
@@ -399,18 +408,24 @@
       })
         .then(response => { console.log(response); return response.json() })
         .then(data => {
-          if (check !== feederCheck || ip !== feederInput.value) return;
+          if (check !== feederCheck) return;
+          pendingFeeder = null;
+          if (ip !== feederInput.value) return resetFeederCheck();
           hide_spinner();
           console.log(data)
           if ('name' in data) {
             checkedFeeder = ip;
             $("#stage2_pairing").toggleClass("d-none", !data.pairing_required);
             if ('micro_settings' in data && data['micro_settings'] == true) {
-              $("button[name^='import_micro']").prop("disabled", false);
+              $("button[name='import_micro']").prop("disabled", false);
               $("#mf_step2_import").removeClass("d-none");
               $("#mf_step2_import_text").removeClass("d-none");
-              $("#mf_step2_full").removeClass("d-none");
-              $("#mf_step2_full_text").removeClass("d-none");
+              if (data.history_requires_login) {
+                $("#mf_history_login").removeClass("d-none");
+              } else {
+                $("button[name='import_micro_full']").prop("disabled", false);
+                $("#mf_step2_full, #mf_step2_full_text").removeClass("d-none");
+              }
             }
             $("#add_micro_feeder_name").text(data['name']);
             $("#mf_step2").removeClass("d-none");
@@ -432,7 +447,9 @@
           }
         })
         .catch(error => {
-          if (check !== feederCheck || ip !== feederInput.value) return;
+          if (check !== feederCheck) return;
+          pendingFeeder = null;
+          if (ip !== feederInput.value) return resetFeederCheck();
           hide_spinner();
           console.log("received error", error);
           $("#add_micro_feeder_name").text("Unable to detect feeder at " + ip);

@@ -1828,6 +1828,9 @@ class AdsbIm:
         if not authorized:
             response = make_response({"pairing_required": True}, 403)
             response.headers["X-Stage2-Pairing"] = "required"
+            # The settings code does not sign the caller in to the backup endpoint.
+            if self._auth.is_enabled():
+                response.headers["X-Stage2-Full-Import"] = "login-required"
         else:
             response = make_response(self._micro_settings_payload())
         response.headers["Cache-Control"] = "no-store"
@@ -2244,6 +2247,9 @@ class AdsbIm:
                         if response.status_code == 403 and response.headers.get("X-Stage2-Pairing") == "required":
                             json_dict["micro_settings"] = True
                             json_dict["pairing_required"] = True
+                            json_dict["history_requires_login"] = (
+                                response.headers.get("X-Stage2-Full-Import") == "login-required"
+                            )
                         elif response.status_code == 200:
                             # ok, we have a recent adsb.im version
                             json_dict["micro_settings"] = True
