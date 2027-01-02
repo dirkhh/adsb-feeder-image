@@ -55,6 +55,7 @@ These ADS-B aggregators are also supported:
 - [Kołuje](https://koluje.pl/)
 - [map.flights](https://map.flights)
 - [mlat.uk](https://mlat.uk)
+- [OpenFlight](https://feed.openflight.klyrone.com/)
 - [OpenSky Network](https://opensky-network.org)
 - [Plane Finder](https://planefinder.net)
 - [Plane.watch](https://plane.watch)

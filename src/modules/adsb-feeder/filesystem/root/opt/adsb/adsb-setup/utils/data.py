@@ -455,6 +455,16 @@ class Data:
             mlat_config="",
             policy="https://crosswind.one/privacy",
         ),
+        NetConfig(
+            identifier="openflight",
+            name="OpenFlight",
+            website="https://feed.openflight.klyrone.com/",
+            links=["https://feed.openflight.klyrone.com/status#<ULTRAFEEDER_OPENFLIGHT_UUID>"],
+            ordinal=250,
+            adsb_config="adsb,feed.openflight.klyrone.com,30004,beast_reduce_plus_out",
+            mlat_config="",
+            policy="https://feed.openflight.klyrone.com/privacy",
+        ),
     ]
 
     # load custom aggregators from csv file
