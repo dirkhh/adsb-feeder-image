@@ -353,6 +353,33 @@
   aggregatorBtns.forEach((radio) => {
     radio.addEventListener("click", aggregatorClick);
   });
+  let feederCheck = 0;
+  let checkedFeeder = null;
+  function resetFeederCheck() {
+    ++feederCheck;
+    checkedFeeder = null;
+    $("#stage2_transfer_code").val("");
+    $("#add_micro_feeder_name").text("");
+    $("#mf_step1").removeClass("d-none");
+    $("#mf_step2, #mf_step3, #stage2_pairing, #uat_div, #beast_reduce").addClass("d-none");
+    $("#mf_step2_import, #mf_step2_import_text, #mf_step2_full, #mf_step2_full_text").addClass("d-none");
+    $("#micro_uat").prop("checked", false);
+    $("#micro_reduce").prop("checked", true);
+    $("button[name^='import_micro']").prop("disabled", true);
+    hide_spinner();
+  }
+  $("#add_micro_feeder_ip").on("input change", function() {
+    if (this.value !== checkedFeeder) resetFeederCheck();
+  });
+  const feederInput = document.getElementById("add_micro_feeder_ip");
+  if (feederInput) {
+    feederInput.form.addEventListener("submit", event => {
+      if (checkedFeeder !== feederInput.value) {
+        event.preventDefault();
+        resetFeederCheck();
+      }
+    });
+  }
   $("#add_micro_feeder_ip").keypress(key => {
     if (key.which == 13) {
       check_micro_feeder();
@@ -360,6 +387,8 @@
     }
   });
   function check_micro_feeder() {
+    resetFeederCheck();
+    const check = feederCheck;
     let ip = $("#add_micro_feeder_ip").val()
     if (ip.length > 3) {
       show_spinner();
@@ -370,12 +399,14 @@
       })
         .then(response => { console.log(response); return response.json() })
         .then(data => {
+          if (check !== feederCheck || ip !== feederInput.value) return;
           hide_spinner();
           console.log(data)
           if ('name' in data) {
-            $("#stage2_transfer_code").val("");
+            checkedFeeder = ip;
             $("#stage2_pairing").toggleClass("d-none", !data.pairing_required);
             if ('micro_settings' in data && data['micro_settings'] == true) {
+              $("button[name^='import_micro']").prop("disabled", false);
               $("#mf_step2_import").removeClass("d-none");
               $("#mf_step2_import_text").removeClass("d-none");
               $("#mf_step2_full").removeClass("d-none");
@@ -391,6 +422,7 @@
               $("#beast_reduce").removeClass("d-none");
             }
           } else if ('status' in data && data['status'] == "ok") {
+            checkedFeeder = ip;
             $("#add_micro_feeder_name").text("Unknown (not a recent adsb.im feeder)");
             $("#mf_step3").removeClass("d-none");
             $("#mf_step1").addClass("d-none");
@@ -400,6 +432,7 @@
           }
         })
         .catch(error => {
+          if (check !== feederCheck || ip !== feederInput.value) return;
           hide_spinner();
           console.log("received error", error);
           $("#add_micro_feeder_name").text("Unable to detect feeder at " + ip);

@@ -395,7 +395,7 @@ class TestAdsbImApiRoutes:
             assert not allow_redirects
             response = self.client.get('/api/micro_settings', headers=headers)
             assert 'Access-Control-Allow-Origin' not in response.headers
-            return MagicMock(status_code=response.status_code, json=response.get_json)
+            return MagicMock(status_code=response.status_code, headers=response.headers, json=response.get_json)
 
         with patch('app.get_adsb_base_dir', return_value=tmp_path), \
              patch.object(self.adsb_im, '_micro_settings_payload', return_value=payload) as export, \
@@ -418,6 +418,21 @@ class TestAdsbImApiRoutes:
             path.chmod(0o600)
             with patch('app.time.time', return_value=path.stat().st_mtime + 301):
                 assert not AdsbIm._consume_transfer_code(code)
+
+    def test_unrelated_forbidden_port_never_gets_code(self):
+        code = 'b' * 32
+        payload = {'mf_version': 'test'}
+        responses = [
+            MagicMock(status_code=403, headers={}),
+            MagicMock(status_code=403, headers={'X-Stage2-Pairing': 'required'}),
+            MagicMock(status_code=200, json=lambda: payload),
+        ]
+        with patch('app.requests.get', side_effect=responses) as get:
+            assert AdsbIm._fetch_micro_settings('test', '80', code) == (payload, '1099')
+            probe, retry, paired = get.call_args_list
+            assert probe.kwargs['headers'] == retry.kwargs['headers'] == {}
+            assert paired.args[0] == 'http://test:1099/api/micro_settings'
+            assert paired.kwargs['headers'] == {'X-Stage2-Code': code}
 
     def test_legacy_transfer_fallback(self):
         payload = {'mf_version': 'legacy', 'lng': 0}

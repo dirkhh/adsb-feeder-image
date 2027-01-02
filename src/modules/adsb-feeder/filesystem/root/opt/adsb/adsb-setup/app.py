@@ -2090,14 +2090,14 @@ class AdsbIm:
             headers["X-Stage2-Code"] = transfer_code
         for candidate in dict.fromkeys([port, "1099"]):
             try:
-                response = requests.get(
-                    f"http://{ip}:{candidate}/api/micro_settings",
-                    headers=headers,
-                    timeout=2.0,
-                    allow_redirects=False,
-                )
-                if response.status_code == 403:
-                    return None, candidate
+                url = f"http://{ip}:{candidate}/api/micro_settings"
+                response = requests.get(url, headers={}, timeout=2.0, allow_redirects=False)
+                if response.status_code == 403 and response.headers.get("X-Stage2-Pairing") == "required":
+                    if not transfer_code:
+                        return None, candidate
+                    response = requests.get(url, headers=headers, timeout=2.0, allow_redirects=False)
+                    if response.status_code != 200:
+                        return None, candidate
                 if response.status_code == 200:
                     settings = response.json()
                     if isinstance(settings, dict) and "mf_version" in settings:
